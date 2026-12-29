@@ -2000,6 +2000,165 @@ function oceanExit(){setAuto(false);sel.value="Movie Sites & Ranch";kind=rideFor
 ob.onclick=()=>{if(sel.value=="Ocean Voyage"&&kind=="boat")oceanExit();
  else{sel.value="Ocean Voyage";kind="boat";RIDE=RIDES.boat;showRoute();setAuto(true);say("Ocean Voyage — sailing the catamaran out of Secret Island.")}};
 if(new URLSearchParams(location.search).has("ocean")){sel.value="Ocean Voyage";kind="boat";RIDE=RIDES.boat;showRoute();setAuto(true)}
+// ---------- additions: auto-quality, narration, SiOV live sky, traffic, photo mode ----------
+const pxCss=document.createElement("style");pxCss.textContent=
+"#pxCall{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;max-width:min(92vw,560px);z-index:30;background:rgba(24,32,28,.88);color:#fdf3d8;border:1px solid #d8b25c;border-radius:12px;padding:10px 14px;font:15px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}"+
+"#pxCall b{color:#ffd23f;display:block;font-size:17px}"+
+"#pxLive{position:fixed;left:10px;top:64px;z-index:20;background:rgba(5,9,17,.72);color:#bfefff;border:1px solid rgba(0,240,255,.45);border-radius:8px;padding:4px 8px;font:12px 'Share Tech Mono',monospace}"+
+"#pxFps{position:fixed;right:10px;bottom:10px;z-index:20;background:rgba(5,9,17,.6);color:#9fe8ff;border-radius:8px;padding:3px 7px;font:11px monospace}"+
+"body.px-photo #hud,body.px-photo #bar,body.px-photo #map,body.px-photo #cmp,body.px-photo #msg,body.px-photo #l,body.px-photo #r,body.px-photo #b,body.px-photo #g,body.px-photo #ktheme-picker,body.px-photo #pxLive,body.px-photo #pxFps,body.px-photo #pxCall{display:none!important}"+
+"#pxBar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:40;display:none;gap:10px}body.px-photo #pxBar{display:flex}"+
+"#pxBar button{font:600 16px system-ui;padding:12px 20px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff}"+
+"#pxGrid{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;background:linear-gradient(to right,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px)),linear-gradient(to bottom,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px))}"+
+"body.px-photo #pxGrid{display:block}";
+document.head.append(pxCss);
+const pxCall=document.createElement("div");pxCall.id="pxCall";pxCall.hidden=true;document.body.append(pxCall);
+const pxLive=document.createElement("div");pxLive.id="pxLive";pxLive.textContent="SiOV live sky…";document.body.append(pxLive);
+const pxFps=document.createElement("div");pxFps.id="pxFps";document.body.append(pxFps);
+const pxGrid=document.createElement("div");pxGrid.id="pxGrid";document.body.append(pxGrid);
+const pxBar=document.createElement("div");pxBar.id="pxBar";
+pxBar.innerHTML='<button id="pxShot">📷 Capture</button><button id="pxExit">Exit photo</button>';document.body.append(pxBar);
+
+// --- 1) FPS auto-quality tiers (tree/grass LOD + pixel ratio) ---
+const PX_TIERS=[{pr:1.5,far:1,grass:1},{pr:1.25,far:.8,grass:.7},{pr:1,far:.6,grass:.45},{pr:.85,far:.45,grass:.3}];
+let pxTier=Q1.high?0:2,pxFrames=0,pxTime=0,pxAge=0,pxGood=0;
+function pxApplyTier(){const t=PX_TIERS[pxTier];
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,t.pr));ren.setSize(innerWidth,innerHeight);
+ for(const f of farChunks)f.count=Math.max(1,Math.ceil(f.userData.n*(Q1.high?1:.45)*t.far));
+ for(const f of grassChunks)f.count=Math.max(1,Math.ceil(f.userData.n*(Q1.high?1:.32)*t.grass));}
+pxApplyTier();
+
+// --- 2) tour narration callouts at stops ---
+const PX_NOTES=[["Visitor Center","Start of the ranch tours — check in, gear up, and the valley opens up from here."],
+["Sugar Mill","Ruins of the 1860s Kualoa Sugar Mill, one of the oldest structures on the ranch."],
+["Battery Cooper","A WWII coastal defense battery tucked into the hillside, built after Pearl Harbor."],
+["Jurassic","The famous fallen log from Jurassic Park — watch for something big stomping around."],
+["Boneyard","Scattered movie-set bones in the valley, a favorite photo stop on the movie sites tour."],
+["Godzilla","Giant footprints from the 1998 Godzilla film, pressed into the valley floor."],
+["Hawaiian Village","A traditional Hawaiian village site showing how early Hawaiians lived and farmed here."],
+["Zipline","Seven tandem ziplines zigzag across the back of Kaʻaʻawa Valley."],
+["Indominus","The Indominus Rex paddock from Jurassic World — keep hands inside the vehicle."],
+["Fishpond","Mōliʻi Fishpond, an 800-year-old Hawaiian fishpond still raising fish and oysters."],
+["Mango","Mango Lookout — one of the best views back across the ranch to the bay."],
+["Saddle","Saddle Lookout, high on the ridge with views over both valleys."],
+["Upper","Upper Jurassic — deep in Kaʻaʻawa Valley, with Puʻu ʻŌhulehule towering behind you."]];
+let pxVoice=false,pxCallT=0;const pxSeen=new Map();
+const pxVoiceBtn=document.createElement("button");pxVoiceBtn.textContent="🔊 Narration: off";
+pxVoiceBtn.onclick=()=>{pxVoice=!pxVoice;pxVoiceBtn.textContent="🔊 Narration: "+(pxVoice?"on":"off");
+ if(!pxVoice&&window.speechSynthesis)speechSynthesis.cancel();pxVoiceBtn.blur()};
+$("bar").append(pxVoiceBtn);
+function pxNarrate(s){const hit=PX_NOTES.find(([k])=>s.n.includes(k));
+ const text=hit?hit[1]:"A stop on the ranch tour — take a look around.";
+ pxCall.innerHTML="<b>"+s.n+"</b>"+text;pxCall.hidden=false;pxCallT=7;
+ if(pxVoice&&window.speechSynthesis){speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(s.n+". "+text);u.rate=.98;speechSynthesis.speak(u)}}
+
+// --- 3) SiOV live time + weather (Open-Meteo, same source as SiOV) ---
+todSel.add(new Option("Time: Live (SiOV)","live"));wxSel.add(new Option("Weather: Live (SiOV)","live"));
+todSel.value="live";wxSel.value="live";
+function pxHonoluluHour(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Pacific/Honolulu",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+ const h=+p.find(q=>q.type==="hour").value%24,m=+p.find(q=>q.type==="minute").value;return h+m/60}
+let pxLiveWx="clear",pxLiveTxt="";
+async function pxFetchWx(){try{
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=21.52&longitude=-157.84&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m&timezone=Pacific%2FHonolulu");
+  const c=(await r.json()).current,code=c.weather_code;
+  pxLiveWx=(c.precipitation>0||(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)?"shower":
+           (code===45||code===48||c.cloud_cover>=92)?"mist":"clear";
+  const hh=pxHonoluluHour(),h12=((Math.floor(hh)+11)%12)+1,mm=String(Math.floor(hh%1*60)).padStart(2,"0");
+  pxLiveTxt="SiOV live · "+Math.round(c.temperature_2m)+"°C · wind "+Math.round(c.wind_speed_10m)+" km/h · "+pxLiveWx+" · "+h12+":"+mm+" HST";
+ }catch(e){pxLiveTxt="SiOV live unavailable — manual sky"}}
+pxFetchWx();setInterval(pxFetchWx,600000);
+todSel.onchange=()=>{if(todSel.value==="live")clockH=pxHonoluluHour();
+ else if(todSel.value!=="auto")clockH=TODH[todSel.value];todSel.blur()};
+wxSel.onchange=()=>{wx=wxSel.value==="live"?pxLiveWx:wxSel.value;wxSel.blur()};
+
+// --- 4) moving horses + UTVs on the tour routes ---
+function pxRoute(name){const p=tours[name];if(!p)return null;const seg=[];let total=0;
+ for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);total+=d}
+ return{p,seg,total}}
+function pxPosAt(rt,d){d=((d%rt.total)+rt.total)%rt.total;let i=0;
+ while(i<rt.seg.length&&d>rt.seg[i]){d-=rt.seg[i];i++}
+ const a=rt.p[i],b=rt.p[Math.min(i+1,rt.p.length-1)],u=rt.seg[i]?d/rt.seg[i]:0;
+ return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[0]-a[0],b[1]-a[1])]}
+function pxUTV(color){const g=new THREE.Group();
+ mesh(new THREE.BoxGeometry(4.2,.9,6.2),color,0,1.7,0,g);
+ mesh(new THREE.BoxGeometry(3.8,.7,1.7),color,0,2.4,2.3,g);
+ for(const s of[-1.9,1.9])for(const pz of[-2.3,1.3])mesh(new THREE.BoxGeometry(.25,3.4,.25),"#1c1c1c",s,3.9,pz,g);
+ mesh(new THREE.BoxGeometry(4,.25,4.2),"#1c1c1c",0,5.6,-.5,g);
+ const wheels=[];for(const s of[-2,2])for(const pz of[-2.2,2.2]){
+  const w=mesh(new THREE.CylinderGeometry(1.05,1.05,.7,10),"#181818",s,1.05,pz,g);w.rotation.z=Math.PI/2;wheels.push(w)}
+ mesh(new THREE.BoxGeometry(1.2,1.5,.7),"#1f7a8c",-1,3.2,-.6,g);
+ mesh(new THREE.BoxGeometry(1.2,1.5,.7),"#e0a01c",1,3.2,-.6,g);
+ g.userData.wheels=wheels;scene.add(g);return g}
+function pxHorse(color,shirt){const g=new THREE.Group();
+ mesh(new THREE.BoxGeometry(1.7,1.8,4.4),color,0,3.4,0,g);
+ const neck=mesh(new THREE.BoxGeometry(1,2.4,1.1),color,0,4.6,2.4,g);neck.rotation.x=-.6;
+ const head=mesh(new THREE.BoxGeometry(.85,.95,1.9),color,0,5.6,3.4,g);head.rotation.x=.35;
+ mesh(new THREE.BoxGeometry(.5,1.9,.5),"#2a1c10",0,3.6,-2.5,g).rotation.x=.4;
+ const legs=[];for(const sx of[-.6,.6])for(const sz of[-1.7,1.7]){
+  const hip=new THREE.Group();hip.position.set(sx,2.7,sz);g.add(hip);
+  mesh(new THREE.BoxGeometry(.45,2.7,.45),color,0,-1.35,0,hip);legs.push(hip)}
+ mesh(new THREE.BoxGeometry(1.5,.35,1.6),"#7a4a22",0,4.45,-.2,g);
+ mesh(new THREE.BoxGeometry(1.1,1.6,.7),shirt,0,5.4,-.2,g);
+ mesh(new THREE.BoxGeometry(.75,.75,.75),"#b98560",0,6.6,-.2,g);
+ g.userData.legs=legs;scene.add(g);return g}
+const pxTraffic=[];
+[["UTV 2 hr",()=>pxUTV("#c2371f"),16,.13],["UTV 3 hr",()=>pxUTV("#1f7a8c"),15,.47],
+ ["Movie Sites & Ranch",()=>pxUTV("#e0a01c"),14,.72],
+ ["Horseback",()=>pxHorse("#6b4226","#c2371f"),8,.08],["Horseback",()=>pxHorse("#3a2a1e","#1f7a8c"),8,.36],
+ ["Horseback",()=>pxHorse("#8a6844","#e0a01c"),8,.63],["Horseback",()=>pxHorse("#54402c","#7a3a8c"),8,.88]
+].forEach(([name,make,speed,off])=>{const rt=pxRoute(name);
+ if(rt)pxTraffic.push({obj:make(),rt,speed,d:rt.total*off,horse:name==="Horseback"})});
+
+// --- 5) photo mode ---
+let pxPhoto=false,pxYaw=0,pxPitch=.32,pxDist=34,pxDrag=null;
+const pxPhotoBtn=document.createElement("button");pxPhotoBtn.textContent="📷 Photo";
+function pxSetPhoto(on){pxPhoto=on;document.body.classList.toggle("px-photo",on);
+ if(on){pxYaw=dir+Math.PI;pxPitch=.3;pxDist=kind==="boat"?70:34}else pxPhotoBtn.blur()}
+pxPhotoBtn.onclick=()=>pxSetPhoto(true);$("bar").append(pxPhotoBtn);
+$("pxExit").onclick=()=>pxSetPhoto(false);
+$("pxShot").onclick=()=>{ren.render(scene,cam);
+ ren.domElement.toBlob(b=>{if(!b)return;const a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="kdlp-photo.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);say("Photo saved.")},"image/png")};
+ren.domElement.addEventListener("pointerdown",e=>{if(pxPhoto)pxDrag=[e.clientX,e.clientY]},true);
+addEventListener("pointermove",e=>{if(!pxPhoto||!pxDrag)return;
+ pxYaw-=(e.clientX-pxDrag[0])*.006;pxPitch=Math.max(.05,Math.min(1.2,pxPitch+(e.clientY-pxDrag[1])*.005));
+ pxDrag=[e.clientX,e.clientY]});
+addEventListener("pointerup",()=>pxDrag=null);
+addEventListener("wheel",e=>{if(pxPhoto)pxDist=Math.max(14,Math.min(90,pxDist+e.deltaY*.05))},{passive:true});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="p")pxSetPhoto(!pxPhoto)});
+
+function plusFx(dt,t){
+ // auto-quality: evaluate every 3 s after warm-up
+ pxAge+=dt;pxFrames++;pxTime+=dt;
+ if(pxTime>=3){const fps=pxFrames/pxTime;pxFrames=0;pxTime=0;
+  if(pxAge>6){if(fps<30&&pxTier<3){pxTier++;pxGood=0}
+   else if(fps>57&&pxTier>(Q1.high?0:2)){if(++pxGood>=2){pxTier--;pxGood=0}}
+   else pxGood=0;pxApplyTier()}
+  pxFps.textContent=Math.round(fps)+" fps · Auto Q"+(pxTier+1)}
+ // live sky
+ if(todSel.value==="live")clockH=pxHonoluluHour();
+ if(wxSel.value==="live")wx=pxLiveWx;
+ if(pxLiveTxt&&pxLive.textContent!==pxLiveTxt)pxLive.textContent=pxLiveTxt;
+ // narration on approach (once per stop per 2 min)
+ if(pxCallT>0&&(pxCallT-=dt)<=0)pxCall.hidden=true;
+ for(const s of stops){const d=Math.hypot(x-s.p[0],z-s.p[1]);
+  if(d<85&&(pxSeen.get(s.n)||-999)<t-120){pxSeen.set(s.n,t);pxNarrate(s);break}}
+ // traffic
+ for(const tr of pxTraffic){tr.d+=tr.speed*dt;const[tx,tz,td]=pxPosAt(tr.rt,tr.d);
+  const ty=Math.max(0,height(tx,tz));
+  tr.obj.position.set(tx,ty+(tr.horse?Math.abs(Math.sin(t*7+tr.d))*.35:.15),tz);
+  tr.obj.rotation.y=td;
+  if(tr.horse)tr.obj.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*7+tr.d+(i%2?Math.PI:0)+(i>1?.5:0))*.55);
+  else tr.obj.userData.wheels.forEach(w=>w.rotation.x+=dt*tr.speed/1.05)}
+ // photo camera
+ if(pxPhoto){const ty=kind==="boat"?0:sy;
+  cam.position.set(x+Math.sin(pxYaw)*Math.cos(pxPitch)*pxDist,
+   Math.max(ty+Math.sin(pxPitch)*pxDist,height(x+Math.sin(pxYaw)*pxDist,z+Math.cos(pxYaw)*pxDist)+4),
+   z+Math.cos(pxYaw)*Math.cos(pxPitch)*pxDist);
+  cam.lookAt(x,ty+4,z)}
+}
 let last=performance.now(),tick=0;
 ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000));last=now;adt=dt;stepGap-=dt;
  if(drone){droneStep(dt,now/1000)}else if(auto){if(hold>0)hold-=dt;tk+=((hold>0?0:1)-tk)*(1-Math.exp(-dt*(hold>0?3.5:1.6)));{let step=RIDE.cruise*tk*dt;while(step>0&&auto){const[a,b]=auto.p[auto.i],d=Math.hypot(a-x,b-z);if(d<=step){x=a;z=b;step-=d;if(++auto.i>=auto.p.length){setAuto(false);say(sel.value=="Ocean Voyage"?"Ocean Voyage complete — back at the Secret Island catamaran dock.":"Tour route complete.")}}else{dir+=Math.atan2(Math.sin(Math.atan2(a-x,b-z)-dir),Math.cos(Math.atan2(a-x,b-z)-dir))*Math.min(1,dt*6);x+=(a-x)/d*step;z+=(b-z)/d*step;step=0}}v=RIDE.cruise*tk}}
@@ -2028,7 +2187,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
   const legs=["Secret Island","Kāneʻohe Bay","Kāneʻohe Bay","Mokoliʻi ahead","Around Mokoliʻi","Around Mokoliʻi","Kāneʻohe Bay","Return leg","Return leg","Secret Island"];
   oh.textContent="⛵ "+Math.round(Math.abs(v)*.55)+" kn · "+(auto?legs[Math.min(auto.i-1,legs.length-1)]:"manual sailing")+" · tap ⛵ to go ashore"}
  else oh.style.display="none";
- zipFx(dt);window.__cmpFx();ferryFx(now/1000);gfx(dt,now/1000);ren.render(scene,cam)});
+ zipFx(dt);window.__cmpFx();ferryFx(now/1000);gfx(dt,now/1000);plusFx(dt,now/1000);ren.render(scene,cam)});
 })();
 </script>
 <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:2px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap">Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
