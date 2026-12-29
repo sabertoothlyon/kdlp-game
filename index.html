@@ -719,6 +719,45 @@ const ocean=mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),"#25b3
 const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
 const rib=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:"#ffd23f",side:THREE.DoubleSide}));rib.renderOrder=3;scene.add(rib);
 for(let i=0;i<BND.length;i+=2){const[x,z]=BND[i];mesh(new THREE.CylinderGeometry(.7,.7,7,5),"#fff3c4",x,Math.max(1.2,height(x,z))+3.5,z)}}
+
+// ---- Moli'i fishpond wall: hand-stacked stones + makaha (mākāhā sluice gate) ----
+{const wallPts=POND[0].slice(3,12),gate=[1206,1372];
+ let seed2=41;const wrnd=()=>(seed2=seed2*16807%2147483647)/2147483647;
+ const stones=[];
+ for(let i=1;i<wallPts.length;i++){const[a,b]=wallPts[i-1],[c,d]=wallPts[i],l=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(l/6.5));
+  for(let k=0;k<n;k++){const u=(k+.5)/n,x=a+(c-a)*u,z=b+(d-b)*u;
+   if(Math.hypot(x-gate[0],z-gate[1])<12)continue; // sluice opening
+   const ang=-Math.atan2(d-b,c-a);
+   for(let course=0;course<3;course++)stones.push([x+(wrnd()-.5)*1.6,.7+course*1.85,z+(wrnd()-.5)*1.6,ang+(wrnd()-.5)*.14,6.4+wrnd()*1.8,1.8,4.2+wrnd()*.9,course]);}}
+ const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({flatShading:true}),stones.length);
+ const M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),E4=new THREE.Euler(),V4=new THREE.Vector3(),S4=new THREE.Vector3(),C4=new THREE.Color();
+ stones.forEach(([x,y,z,ang,sx,sy,sz],i)=>{Q4.setFromEuler(E4.set((wrnd()-.5)*.06,ang,(wrnd()-.5)*.06));
+  im.setMatrixAt(i,M4.compose(V4.set(x,y,z),Q4,S4.set(sx,sy,sz)));
+  im.setColorAt(i,C4.setHSL(.07+wrnd()*.03,.16+wrnd()*.18,.26+wrnd()*.2));});
+ im.computeBoundingSphere();scene.add(im);
+ // timber sluice frame + slatted grate in the gap
+ const tang=[.76,.66],norm=[.66,-.76],gang=-Math.atan2(tang[1],tang[0]);
+ const timber="#6b4a2c";
+ for(const side of[-1,1]){const px=gate[0]+tang[0]*12*side,pz=gate[1]+tang[1]*12*side;
+  const post=mesh(new THREE.BoxGeometry(2.2,7.5,2.2),timber,px,2.6,pz);post.rotation.y=gang;}
+ const lintel=mesh(new THREE.BoxGeometry(27,2,2.6),timber,gate[0],6.6,gate[1]);lintel.rotation.y=gang;
+ for(let k=-3;k<=3;k++){const px=gate[0]+tang[0]*k*3.1,pz=gate[1]+tang[1]*k*3.1;
+  const slat=mesh(new THREE.BoxGeometry(1.1,5.6,.8),"#8a653c",px,2.4,pz);slat.rotation.y=gang;}
+ // water flowing through the gate, pond -> outside, with foam streaks
+ const flow=new THREE.Mesh(new THREE.BoxGeometry(52,.5,17),new THREE.MeshLambertMaterial({color:"#7fd4e8",transparent:true,opacity:.72}));
+ flow.position.set(gate[0]+norm[0]*10,.1,gate[1]+norm[1]*10);flow.rotation.y=-Math.atan2(norm[1],norm[0]);scene.add(flow);
+ for(let k=0;k<5;k++){const d=-14+k*11,foam=mesh(new THREE.BoxGeometry(5,.35,13-k),"#eafcff",gate[0]+norm[0]*d,.45,gate[1]+norm[1]*d);
+  foam.rotation.y=-Math.atan2(norm[1],norm[0]);foam.material.transparent=true;foam.material.opacity=.65;}
+ // wooden sign on the landward side
+ const cv2=document.createElement("canvas");cv2.width=256;cv2.height=80;const g2=cv2.getContext("2d");
+ g2.fillStyle="#5d4126";g2.fillRect(0,0,256,80);g2.strokeStyle="#c89b52";g2.lineWidth=6;g2.strokeRect(4,4,248,72);
+ g2.fillStyle="#fdf3d8";g2.font="bold 40px Georgia,serif";g2.textAlign="center";g2.textBaseline="middle";g2.fillText("MĀKĀHĀ",128,42);
+ const signTex=new THREE.CanvasTexture(cv2);signTex.colorSpace=THREE.SRGBColorSpace;
+ const sx=gate[0]+tang[0]*21-norm[0]*7,sy2=gate[1]+tang[1]*21-norm[1]*7;
+ mesh(new THREE.CylinderGeometry(.45,.55,7,6),timber,sx,3.5,sy2);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(15,4.7,.5),new THREE.MeshLambertMaterial({map:signTex}));
+ board.position.set(sx,7.6,sy2);board.rotation.y=gang+Math.PI/2;scene.add(board);
+ window.__kdlpMakaha={x:gate[0],z:gate[1],stones:stones.length};}
 const roadM=[],bldM=[];
 for(const[w,c,p]of roads){const v=[],ix=[];
  for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[e,d]=p[i],l=Math.hypot(e-a,d-b)||1,ox=-(d-b)/l*w/2,oz=(e-a)/l*w/2,n=Math.ceil(l/8);

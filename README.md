@@ -1,6 +1,6 @@
 # KDLP — Kualoa Drive Low Poly
 
-Low-poly 3D driving game around a stylized Kualoa Ranch: drive dirt trails, collect stamps at 13 stops, follow the minimap — or tap **🚁 Drone** (or press V) and fly the ranch. The world is clipped to the ranch boundary traced from Andy's map (yellow boundary line in-world and on the minimap); truck and drone both stay inside it.
+Low-poly 3D driving game around a stylized Kualoa Ranch: drive dirt trails, collect stamps at 13 stops, follow the minimap — or tap **🚁 Drone** (or press V) and fly the ranch. The world is clipped to the ranch boundary traced from Andy's map (yellow boundary line in-world and on the minimap); truck and drone both stay inside it. The land follows the green shape exactly, with the Mōliʻi fishpond as a water cutout in the southeast — hand-stacked rock wall and a timber **mākāhā** (sluice gate) on its seaward edge.
 
 Live: https://sabertoothlyon.github.io/kdlp/
 
