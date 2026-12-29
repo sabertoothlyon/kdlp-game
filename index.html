@@ -716,7 +716,7 @@ const BIO={wet:new THREE.Color("#1f5c33"),dry:new THREE.Color("#66783a"),coast:n
 function biomeTint(col,x,z,h,c,amt){const wet=(c==2?1:c==3?.35:0)*(1-sstep(35,95,h)),dry=sstep(140,300,h)*(c==2?.25:1),coast=h>0?1-sstep(3,14,h):0;
  if(wet)col.lerp(BIO.wet,wet*amt);if(dry)col.lerp(BIO.dry,dry*amt);if(coast)col.lerp(BIO.coast,coast*amt*.45);return col}
 const rockA=new THREE.Color("#525f47"),rockB=new THREE.Color("#7c8266"),scree=new THREE.Color("#86855f"),RC=new THREE.Color();
-for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||h<2)){pos.setY(i,-3);C.set("#d9c78d");col.push(C.r,C.g,C.b);continue}pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
+for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||h<2)){pos.setY(i,-3);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue}pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
  const dx=((H[i+1]??h)-(H[i-1]??h))/(2*S),dz=((H[i+nx]??h)-(H[i-nx]??h))/(2*S),slope=Math.hypot(dx,dz);
  C.set(tone[LC[i]||4]);if(h<1)C.set("#4d8f3f").offsetHSL(0,0,((gx*7+gz*13)%5-2)*.015);
  if(h>=1){const strata=.5+.5*Math.sin(h*.42+Math.sin(gx*.11)*2.2+gz*.05);
@@ -733,6 +733,7 @@ for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,
    if(LC[i]==2||LC[i]==3){const m=((Math.sin(gx*12.9898+gz*78.233)*43758.5453)%1+1)%1;C.lerp(new THREE.Color(m<.5?"#24512c":"#47763a"),.30*(1-sstep(.7,1.15,slope)))} // canopy mottle floor
    if(h<9&&(wx>950||wz>1250))C.lerp(new THREE.Color("#c9bd8a"),.38); // coastal sand-scrub fringe
   } // ground tint gradient, rock faces exempt
+ if(b!=1&&h<12)C.lerp(new THREE.Color("#2fa8bc"),.88); // shallow water/shoals: turquoise, no tan reef patches
  if(h>250)C.multiplyScalar(.93);if(b!=1){const g=(C.r+C.g+C.b)/3;C.setRGB(C.r*.78+g*.22,C.g*.78+g*.22,C.b*.78+g*.22).multiplyScalar(.96)}col.push(C.r,C.g,C.b)} // outside property: desaturated
 tg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));tg.computeVertexNormals();
 const terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}));scene.add(terrain);
@@ -747,9 +748,7 @@ for(let i=0;i<BND.length;i+=2){const[x,z]=BND[i];mesh(new THREE.CylinderGeometry
    const m=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({color:"#17455e",flatShading:true,side:THREE.DoubleSide}));
    m.position.y=.35;scene.add(m)} // Moli'i/'Apua pond water, dark vs bright bay
- const reef=new THREE.Mesh(new THREE.CircleGeometry(1500,28).rotateX(-Math.PI/2),
-  new THREE.MeshLambertMaterial({color:"#8fd8d4",transparent:true,opacity:.5,flatShading:true}));
- reef.position.set(900,-.35,2350);reef.scale.z=.55;scene.add(reef);}
+}
 // ---- beach band: pale sand strip along the ocean edge (satellite: sand, then mangrove/hau) ----
 {const bv=[],bix=[];
  const strip=(pts,width,landTest)=>{for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i],l=Math.hypot(c-a,d-b)||1;
@@ -1346,7 +1345,7 @@ LB("Gardens & Nursery",405,1050,22);
 for(let i=0;i<4;i++)B(56,1,20,i%2?"#3f7a52":"#2f86a6",-353,1745+i*26,.15,.4);
 LB("Kalo Loʻi",-353,1774,22);
 LB("ʻApua Fishpond",1065,1095,24);LB("Kualoa Regional Park",1360,1180,30);
-{const isl=mesh(new THREE.ConeGeometry(190,120,7),"#4d7a4a",2050,42,1650);isl.scale.z=.72;LB("Mokoliʻi",2050,1650,95)}
+LB("Mokoliʻi",2050,1650,40) // DEM terrain island only; no cone duplicate
 barn(1005,305,.4);barn(760,620,-.3,"#8a653c");fence(1350,520,230,150);fence(900,430,190,115);
 LB("Cattle Paddocks",1350,520,24);
 LB("Puʻu ʻŌhulehule",-2621,800,55);
@@ -1381,6 +1380,105 @@ window.zipFx=dt=>{if(window.__zipStart){window.__zipStart=0;zipStart()}if(!zip.o
  cam.position.set(px-Math.sin(dir)*7,py-4.5,pz-Math.cos(dir)*7);cam.lookAt(qx,qy-13,qz);
  zh.textContent="🪂 "+Math.round(zip.sp*1.55)+" mph · cable "+(zip.seg+1)+"/"+(ZP.length-1)};
 window.__kdlpPlaces={secret:[540,1668],zipline:ZP[0],park:[1360,1180],visitor:[1262,-98]};}
+
+// ---------- Kualoa wayfinding signs (asset: sabertoothlyon/kualoa-signs) ----------
+// JP East Dock concept proportions (2ft wide x 7ft high, map 2'5", plaque 18",
+// arrow 12"x12", post 4"), scaled x2.4 for in-world readability. Shared
+// geometries + InstancedMesh for post/map/disc/plaque/arrow bodies; disc and
+// arrow faces instanced per icon/direction; only plaque text faces are
+// individual (unique text). Disc sits clearly IN FRONT of the map extrusion
+// (disc front z=.25 local vs map front z~.105) so it never clips inside.
+{const SPOLY=[[51.16,-0.12],[48.15,3.82],[42.82,2.66],[39.47,6.94],[38.31,12.27],[32.52,15.05],[31.6,16.9],[29.98,26.85],[26.27,30.79],[23.73,37.73],[29.28,46.3],[28.36,53.47],[29.75,57.18],[22.8,64.12],[21.18,67.36],[21.41,71.53],[17.71,76.16],[17.01,80.56],[17.48,89.12],[20.83,89.7],[20.95,91.2],[18.06,91.32],[15.51,93.4],[11.81,94.33],[-0.12,103.94],[3.47,109.14],[17.36,114.0],[26.62,119.56],[30.09,120.72],[32.64,123.73],[36.23,125.93],[42.36,134.38],[44.44,135.76],[48.15,136.69],[52.31,136.69],[56.37,134.95],[52.89,128.01],[52.89,126.62],[59.14,124.54],[59.38,122.92],[61.23,121.76],[62.15,119.68],[62.04,116.32],[65.74,116.78],[66.44,119.56],[71.3,119.56],[77.08,115.86],[84.38,114.81],[85.07,110.19],[82.06,105.56],[82.06,102.31],[80.79,100.58],[78.24,100.12],[78.12,98.61],[80.09,97.8],[80.32,96.41],[83.33,97.11],[97.34,91.2],[98.26,80.32],[99.42,78.94],[99.42,71.53],[100.12,70.6],[99.65,68.06],[96.64,62.5],[95.72,58.1],[93.4,55.79],[92.25,50.93],[88.89,49.65],[88.77,48.15],[87.15,46.3],[83.45,32.41],[75.0,26.04],[70.95,25.93],[68.17,11.81],[63.54,5.56],[61.81,4.51],[59.03,6.6],[57.64,6.6],[54.05,2.08]];
+const ranchShape=()=>{const sh=new THREE.Shape();SPOLY.forEach(([px,py],i)=>{const x=(px-50)/100*1.764,y=(68.5-py)/137*2.417;i?sh.lineTo(x,y):sh.moveTo(x,y)});sh.closePath();return sh};
+function signIcon(g,name){g.save();g.translate(128,128);g.scale(1.9,1.9);g.fillStyle="#fff";g.strokeStyle="#fff";g.lineCap="round";g.lineJoin="round";
+ const P=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()};
+ if(name==="ship"){P([[-40,6],[28,6],[42,14],[24,26],[-30,26]]);P([[-24,8],[-24,-2],[18,-2],[26,8]]);[-14,-2,10].forEach(x=>g.fillRect(x,-22,7,20))}
+ else if(name==="horse"){P([[-30,26],[-26,2],[-34,-14],[-22,-20],[-12,-8],[8,-14],[24,-26],[34,-20],[26,-6],[30,26],[20,26],[14,4],[-8,4],[-18,26]])}
+ else if(name==="utv"){P([[-36,14],[-30,-4],[-14,-8],[-8,-22],[16,-22],[24,-8],[36,-2],[36,14]]);g.fillStyle="#1b3fae";[-22,22].forEach(x=>{g.beginPath();g.arc(x,16,10,0,7);g.fill()});g.fillStyle="#fff";[-22,22].forEach(x=>{g.beginPath();g.arc(x,16,4.5,0,7);g.fill()})}
+ else if(name==="bike"){g.lineWidth=6;[-24,24].forEach(x=>{g.beginPath();g.arc(x,18,13,0,7);g.stroke()});g.beginPath();g.moveTo(-24,18);g.lineTo(-4,-8);g.lineTo(18,-8);g.lineTo(24,18);g.moveTo(-4,-8);g.lineTo(2,18);g.lineTo(-24,18);g.stroke()}
+ else if(name==="zipline"){g.lineWidth=5;g.beginPath();g.moveTo(-40,-30);g.lineTo(40,6);g.stroke();g.beginPath();g.moveTo(0,-12);g.lineTo(0,2);g.stroke();g.beginPath();g.arc(0,8,6,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(0,14);g.lineTo(-8,30);g.moveTo(0,14);g.lineTo(12,26);g.stroke()}
+ else if(name==="movie"){P([[-34,-6],[34,-6],[34,28],[-34,28]]);g.save();g.rotate(-.18);P([[-34,-24],[34,-24],[34,-10],[-34,-10]]);g.restore()}
+ else if(name==="leaf"){g.beginPath();g.moveTo(0,34);g.bezierCurveTo(-36,10,-30,-28,28,-34);g.bezierCurveTo(34,16,18,32,0,34);g.fill()}
+ else if(name==="fish"){g.beginPath();g.moveTo(-38,0);g.quadraticCurveTo(-8,-26,22,-6);g.lineTo(38,-20);g.lineTo(34,0);g.lineTo(38,20);g.lineTo(22,6);g.quadraticCurveTo(-8,26,-38,0);g.fill();g.fillStyle="#1b3fae";g.beginPath();g.arc(-22,-3,4,0,7);g.fill()}
+ else if(name==="bus"){P([[-34,-26],[30,-26],[38,-6],[38,20],[-34,20]]);g.fillStyle="#1b3fae";g.fillRect(-28,-20,20,14);g.fillRect(-2,-20,20,14)}
+ else{P([[-36,-14],[36,-14],[36,26],[-36,26]]);P([[-14,-14],[-8,-26],[14,-26],[20,-14]]);g.fillStyle="#1b3fae";g.beginPath();g.arc(0,6,14,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(0,6,7,0,7);g.fill()}
+ g.restore()}
+const iconTexCache={},arrowTexCache={};
+function iconTexture(name){if(iconTexCache[name])return iconTexCache[name];const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+ g.fillStyle="#1b3fae";g.beginPath();g.arc(128,128,124,0,7);g.fill();g.lineWidth=9;g.strokeStyle="#fff";g.stroke();signIcon(g,name);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return iconTexCache[name]=t}
+function arrowTexture(deg){if(arrowTexCache[deg])return arrowTexCache[deg];const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+ g.translate(128,128);g.rotate((180-deg)*Math.PI/180);g.fillStyle="#1a1a1a";g.beginPath();
+ [[78,-22],[20,-22],[20,-54],[-80,0],[20,54],[20,22],[78,22]].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return arrowTexCache[deg]=t}
+function plaqueTexture(text){const c=document.createElement("canvas");c.width=512;c.height=144;const g=c.getContext("2d");
+ const gr=g.createLinearGradient(0,0,0,144);gr.addColorStop(0,"#7a4a22");gr.addColorStop(.5,"#5d3717");gr.addColorStop(1,"#6e421e");g.fillStyle=gr;g.fillRect(0,0,512,144);
+ g.strokeStyle="rgba(40,20,5,.5)";for(let i=0;i<14;i++){g.lineWidth=1+((i*37)%3);g.beginPath();const y=(i*53)%144;g.moveTo(0,y);g.bezierCurveTo(170,y+4,340,y-4,512,y);g.stroke()}
+ g.strokeStyle="#3c220c";g.lineWidth=8;g.strokeRect(4,4,504,136);
+ const txt=text.toUpperCase();let fs=92;g.font="800 "+fs+"px Trebuchet MS,sans-serif";
+ while(g.measureText(txt).width>462&&fs>30){fs-=6;g.font="800 "+fs+"px Trebuchet MS,sans-serif"}
+ g.textAlign="center";g.textBaseline="middle";g.fillStyle="rgba(0,0,0,.45)";g.fillText(txt,258,76);
+ const tg=g.createLinearGradient(0,20,0,124);tg.addColorStop(0,"#ffd9a0");tg.addColorStop(.55,"#ff9d4d");tg.addColorStop(1,"#e86f1e");g.fillStyle=tg;g.fillText(txt,256,72);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+// sign list: [plaque, icon, arrowDeg, x, z, faceX, faceZ]
+const VIS=[1262,-98],signList=[];
+const stopSigns={"Visitor Center":["Visitor Ctr","camera",90],"Sugar Mill":["Sugar Mill","camera",90],"Battery Cooper":["Battery Cooper","camera",90],
+"Jurassic Park log":["Jurassic Log","movie",90],"Boneyard":["Boneyard","movie",90],"Godzilla Footprints":["Godzilla Prints","movie",90],
+"Hawaiian Village":["Hawaiian Village","leaf",90],"Zipline":["Zipline","zipline",90],"Upper Jurassic Bunker":["Upper Jurassic","movie",90],
+"Indominus Rex Paddock":["Indominus Rex","movie",90],"Mōliʻi Fishpond":["Moli'i Fishpond","fish",90],"Mango Tree Lookout":["Mango Lookout","camera",90],
+"Saddle Lookout":["Saddle Lookout","camera",90]};
+for(const[n,x,z]of D.stops){const s=stopSigns[n]||[n.slice(0,14),"camera",90];
+ const dx=VIS[0]-x,dz=VIS[1]-z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
+ // offset toward the approach (Visitor Center side) and to the side of the ring
+ signList.push([s[0],s[1],s[2],x+ux*17-uz*9,z+uz*17+ux*9,VIS[0],VIS[1]])}
+// junctions, dock and facilities
+signList.push(
+ ["East Dock","ship",180,498,1622,430,1668],
+ ["Secret Island","ship",0,566,1646,498,1622],
+ ["Ocean Voyage","ship",180,452,1088,560,1129],
+ ["Horseback","horse",90,1152,150,VIS[0],VIS[1]],
+ ["UTV Tours","utv",90,1232,-18,VIS[0],VIS[1]],
+ ["E-Bike","bike",0,1208,-140,1262,-98],
+ ["Jungle Exp.","leaf",180,392,1018,540,1129],
+ ["Kualoa Grown","leaf",90,438,1022,540,1129],
+ ["Movie Sites","movie",180,1188,-330,1262,-98],
+ ["Jurassic Adv.","movie",180,1162,-452,1262,-98],
+ ["Regional Park","camera",0,1328,1152,1362,210],
+ ["'Apua Fishpond","fish",0,1032,1062,1262,-98],
+ ["Makaha","fish",180,292,1588,430,1668],
+ ["Route 83","bus",90,1340,252,1262,-98],
+ ["Catamaran","ship",0,668,1218,540,1129],
+ ["Kalo Lo'i","leaf",90,-322,1746,418,1129]);
+const octShape=()=>{const sh=new THREE.Shape();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*.5,y=Math.sin(a)*.5;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();return sh};
+const geos={
+ post:new THREE.BoxGeometry(.333,6.2,.16).translate(0,3.1,-.14),
+ outline:new THREE.ExtrudeGeometry(ranchShape(),{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}).translate(.118,5.792,-.06),
+ ranch:new THREE.ExtrudeGeometry(ranchShape(),{depth:.12,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1}).scale(.94,.94,1).translate(.118,5.792,-.03),
+ disc:new THREE.CylinderGeometry(.625,.625,.1,32).rotateX(Math.PI/2).translate(-.375,5.833,.20),
+ discFace:new THREE.CircleGeometry(.625,32).translate(-.375,5.833,.26),
+ plaque:new THREE.BoxGeometry(1.5,.417,.08).translate(0,4.25,0),
+ plaqueFace:new THREE.PlaneGeometry(1.5,.417).translate(0,4.25,.055),
+ arrow:new THREE.ExtrudeGeometry(octShape(),{depth:.08,bevelEnabled:false}).translate(0,3.417,-.04),
+ arrowFace:new THREE.PlaneGeometry(1,1).translate(0,3.417,.055)};
+const mats={post:mat("#d7dde2"),outline:mat("#ffffff"),ranch:mat("#175c2a"),disc:mat("#1b3fae"),plaque:mat("#5d3717"),arrow:mat("#f4f4f2")};
+const signMats=signList.map(([t,icon,deg,x,z,fx,fz])=>{
+ const y=Math.max(1.2,height(x,z)),ry=Math.atan2(fx-x,fz-z);
+ return new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(2.4,2.4,2.4))});
+function instanced(geo,material,idxs){const im=new THREE.InstancedMesh(geo,material,idxs.length);
+ idxs.forEach((si,i)=>im.setMatrixAt(i,signMats[si]));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im);return im}
+const allIdx=signList.map((_,i)=>i);
+for(const k of["post","outline","ranch","disc","plaque","arrow"])instanced(geos[k],mats[k],allIdx);
+// disc faces grouped by icon (disc front, clear of the map)
+const byIcon={},byArrow={};
+signList.forEach((s,i)=>{(byIcon[s[1]]=byIcon[s[1]]||[]).push(i);(byArrow[s[2]]=byArrow[s[2]]||[]).push(i)});
+for(const icon in byIcon)instanced(geos.discFace,new THREE.MeshBasicMaterial({map:iconTexture(icon),transparent:true}),byIcon[icon]);
+for(const deg in byArrow)instanced(geos.arrowFace,new THREE.MeshBasicMaterial({map:arrowTexture(+deg),transparent:true}),byArrow[deg]);
+// plaque text faces (unique per sign)
+signList.forEach((s,i)=>{const m=new THREE.Mesh(geos.plaqueFace,new THREE.MeshBasicMaterial({map:plaqueTexture(s[0])}));
+ signMats[i].decompose(m.position,m.quaternion,m.scale);scene.add(m)});
+window.__kdlpSigns=signList.length;}
+
 
 // ---------- Easter egg: rigged T. rex at the Jurassic Park log ----------
 const trexEgg=(()=>{const logStop=D.stops.find(s=>s[0].includes("Jurassic Park log"))||[null,245,-1698];
@@ -1420,7 +1518,7 @@ box(5,2,8,"#b23a22",0,2.4,0);box(4.6,1.8,2.6,"#3f2f1e",0,4.2,1);box(5,.4,5,"#f1e
 for(const x of[-2.3,2.3]){for(const z of[-3,1.8])box(.3,3,.3,"#222222",x,4.6,z);for(const z of[-2.8,2.8])mesh(new THREE.CylinderGeometry(1.4,1.4,1, 6).rotateZ(Math.PI/2),"#222222",x*1.2,1.4,z,car)}
 car.scale.setScalar(.7);scene.add(car);const arrow=mesh(new THREE.ConeGeometry(1,3.2,4).rotateX(Math.PI/2),"#ffd23f");
 let[x,z]=stops[0].p,dir=Math.PI,v=0,count=0,quiet=7,sy=height(x,z),auto=null,hold=0,tk=0;
-if(new URLSearchParams(location.search).has("zipline")){x=-933;z=-278;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-933;z=-278;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
 const key={},keys={a:"l",arrowleft:"l",d:"r",arrowright:"r",w:"g",arrowup:"g",s:"b",arrowdown:"b"," ":"b"};
 for(const[e,on]of[["keydown",true],["keyup",false]])addEventListener(e,ev=>{const k=keys[ev.key.toLowerCase()];if(k){key[k]=on;if(on&&auto)setAuto(false);ev.preventDefault()}});
 for(const id of["l","r","g","b"]){const el=$(id);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key[id]=true;if(auto)setAuto(false)};el.onpointercancel=el.onlostpointercapture=()=>key[id]=false}
