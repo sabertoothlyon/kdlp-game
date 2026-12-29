@@ -717,7 +717,8 @@ const BIO={wet:new THREE.Color("#1f5c33"),dry:new THREE.Color("#66783a"),coast:n
 function biomeTint(col,x,z,h,c,amt){const wet=(c==2?1:c==3?.35:0)*(1-sstep(35,95,h)),dry=sstep(140,300,h)*(c==2?.25:1),coast=h>0?1-sstep(3,14,h):0;
  if(wet)col.lerp(BIO.wet,wet*amt);if(dry)col.lerp(BIO.dry,dry*amt);if(coast)col.lerp(BIO.coast,coast*amt*.45);return col}
 const rockA=new THREE.Color("#525f47"),rockB=new THREE.Color("#7c8266"),scree=new THREE.Color("#86855f"),RC=new THREE.Color();
-for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||((h<12||(h<=20&&N+gz*S>1300&&W+gx*S>0))&&Math.hypot(W+gx*S-2050,N+gz*S-1650)>260))){pos.setY(i,-3);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue} // ocean shallows sunk: uniform ocean, no coral/reef patches (Mokoli'i exempt)pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
+for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||((h<12||(h<=20&&N+gz*S>1300&&W+gx*S>0))&&Math.hypot(W+gx*S-2050,N+gz*S-1650)>260))){pos.setY(i,-3);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue} // ocean shallows sunk: uniform ocean, no coral/reef patches (Mokoli'i exempt)
+pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
  const dx=((H[i+1]??h)-(H[i-1]??h))/(2*S),dz=((H[i+nx]??h)-(H[i-nx]??h))/(2*S),slope=Math.hypot(dx,dz);
  C.set(tone[LC[i]||4]);if(h<1)C.set("#4d8f3f").offsetHSL(0,0,((gx*7+gz*13)%5-2)*.015);
  if(h>=1){const strata=.5+.5*Math.sin(h*.42+Math.sin(gx*.11)*2.2+gz*.05);
