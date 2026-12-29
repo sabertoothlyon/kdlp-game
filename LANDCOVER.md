@@ -22,3 +22,5 @@ Public references (facts only):
 - Kualoa Regional Park guide — city park, lawn/beach/parking/picnic/camping, narrow sand: https://oahutravelguidehi.com/kualoa-regional-park/
 - Park facilities (picnic, showers, campsites, parking): https://www.best-of-oahu.com/chinamans-hat.html
 - Map data © OpenStreetMap contributors, land cover USGS (existing game data).
+
+Elevation rebuilt 2026-12-29 from USGS 3DEP 1 m lidar DEM (HI_NOAAMauiOahu_2020_B20, public domain) exported at ~2 m from the National Map ImageServer and aggregated to the 20 m game grid; boundary snapped along ridge crests to Puʻu ʻŌhulehule; Kissing Gorillas outcrops added near the log (bare-earth DEM smooths boulders).
