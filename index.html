@@ -13,7 +13,7 @@ canvas{display:block}
 #hud{top:calc(10px + env(safe-area-inset-top,0px));left:10px;max-width:52vw}
 #near{font-size:18px;font-weight:700}
 #map{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:120px;height:180px;background:#2f86a6;border:2px solid #c89b52;border-radius:6px}
-#cmp{position:fixed;top:calc(198px + env(safe-area-inset-top,0px));right:10px;width:76px;text-align:center;pointer-events:none;z-index:9998;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}#cmp svg{display:block;width:76px;height:76px}#cmpDeg{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:8px;background:rgba(20,16,8,.72);border:1px solid #c29a35;color:#f0d27a;font:700 11px "Share Tech Mono",monospace;letter-spacing:.06em}
+#cmp{position:fixed;top:calc(198px + env(safe-area-inset-top,0px));right:32px;width:76px;text-align:center;pointer-events:none;z-index:9998;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}#cmp svg{display:block;width:76px;height:76px}#cmpDeg{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:8px;background:rgba(20,16,8,.72);border:1px solid #c29a35;color:#f0d27a;font:700 11px "Share Tech Mono",monospace;letter-spacing:.06em}
 button{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;border:2px solid #c89b52;background:#3f2f1ecc;color:#fdf3d8;font:700 14px inherit;touch-action:none}
 button:active{background:#a8481f}
 #l{left:12px}#r{left:90px}#b{right:96px}#g{right:12px;width:76px;height:76px}
@@ -1376,7 +1376,8 @@ LB("Mokoliʻi",2129,1048,34) // label on the smaller DEM terrain island (peak h5
 barn(1005,305,.4);barn(760,620,-.3,"#8a653c");fence(1350,520,230,150);fence(900,430,190,115);
 LB("Cattle Paddocks",1350,520,24);
 LB("Puʻu ʻŌhulehule",-2621,800,55);
-const ZP=[[-853,-209],[-1459,-271],[-1461,-700],[-652,-166],[-1249,-929],[-1087,-53]] // Andy's red path: crossing zigzag across back of valley, past Upper Jurassic.map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
+// Andy's red path: crossing zigzag across back of valley, past Upper Jurassic
+const ZP=[[-853,-209],[-1459,-271],[-1461,-700],[-652,-166],[-1249,-929],[-1087,-53]].map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
 for(const[x,y,z]of ZP){for(const[dx,dz]of[[-8,-8],[8,-8],[-8,8],[8,8]]){const leg=B(1.8,31,1.8,"#6b4a2c",x+dx,z+dz);leg.rotation.z=dx>0?.09:-.09}
  B(19,2,19,"#a9743f",x,z,0,30);const r=mesh(new THREE.ConeGeometry(17,7,4),"#7a4a30",x,y+9,z);r.rotation.y=Math.PI/4}
 const cablePt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*Math.min(28,Math.hypot(b[0]-a[0],b[2]-a[2])*.045),a[2]+(b[2]-a[2])*t];
