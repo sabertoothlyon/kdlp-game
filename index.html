@@ -722,9 +722,16 @@ for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0;if(!inBnd(W+gx
  if(h>=1){const strata=.5+.5*Math.sin(h*.42+Math.sin(gx*.11)*2.2+gz*.05);
   RC.copy(rockA).lerp(rockB,strata);
   const streak=((Math.sin(gx*12.9898+gz*.7)*43758.5453)%1+1)%1; if(streak<.22)RC.multiplyScalar(.72); // wet streaks down the pali
-  C.lerp(scree,sstep(.3,.55,slope)*.5);            // talus/scree apron
-  C.lerp(RC,sstep(.52,1.05,slope)*.94);            // rock faces on steep Ko'olau slopes
-  biomeTint(C,W+gx*S,N+gz*S,h,LC[i],.34*(1-sstep(.5,1,slope)));} // ground tint gradient, rock faces exempt
+  C.lerp(scree,sstep(.26,.5,slope)*.5);            // talus/scree apron
+  C.lerp(RC,sstep(.45,.95,slope)*.94);            // rock faces on steep Ko'olau slopes
+  biomeTint(C,W+gx*S,N+gz*S,h,LC[i],.34*(1-sstep(.5,1,slope)));
+   // satellite zones: valley pasture patchwork (tan/olive fields), dark forest gulches, pale coastal scrub
+   const wx=W+gx*S,wz=N+gz*S;
+   if(slope<.18&&h<70&&(LC[i]==3||LC[i]==4)){const f=((Math.sin((gx>>3)*12.9898+(gz>>3)*78.233)*43758.5453)%1+1)%1;
+     C.lerp(new THREE.Color(f<.33?"#c2b06a":f<.66?"#93a653":"#7d9a4e"),.42)}
+   if(LC[i]==2&&h<160)C.lerp(new THREE.Color("#1e4d2a"),.30*(1-sstep(.5,.9,slope))); // rainforest gulches
+   if(h<9&&(wx>950||wz>1250))C.lerp(new THREE.Color("#c9bd8a"),.38); // coastal sand-scrub fringe
+  } // ground tint gradient, rock faces exempt
  if(h>250)C.multiplyScalar(.86);col.push(C.r,C.g,C.b)}
 tg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));tg.computeVertexNormals();
 const terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}));scene.add(terrain);
@@ -735,6 +742,13 @@ const rib=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:"#ffd23f",side:THR
 for(let i=0;i<BND.length;i+=2){const[x,z]=BND[i];mesh(new THREE.CylinderGeometry(.7,.7,7,5),"#fff3c4",x,Math.max(1.2,height(x,z))+3.5,z)}}
 
 
+{for(const ring of POND){const sh=new THREE.Shape(ring.map(([x,z])=>new THREE.Vector2(x,-z)));
+   const m=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2),
+    new THREE.MeshLambertMaterial({color:"#17455e",flatShading:true,side:THREE.DoubleSide}));
+   m.position.y=.35;scene.add(m)} // Moli'i/'Apua pond water, dark vs bright bay
+ const reef=new THREE.Mesh(new THREE.CircleGeometry(1500,28).rotateX(-Math.PI/2),
+  new THREE.MeshLambertMaterial({color:"#8fd8d4",transparent:true,opacity:.5,flatShading:true}));
+ reef.position.set(900,-.35,2350);reef.scale.z=.55;scene.add(reef);}
 // ---- beach band: pale sand strip along the ocean edge (satellite: sand, then mangrove/hau) ----
 {const bv=[],bix=[];
  const strip=(pts,width,landTest)=>{for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i],l=Math.hypot(c-a,d-b)||1;
@@ -858,7 +872,7 @@ const geos=make.map(f=>{const g=f();bakeShade(g);return g});
 const RIDGE=[0,0,1,2,2,3,4,5,6,7,7,8,22],MID=[2,10,10,10,5,6,8,17,19,18,0,22,22],LOW=[10,10,16,17,18,19,11,12,13,21,22],OPEN=[16,21,13,22],TOWN=[20,20,13,14,15],SCRUB=[7,7,13,6,21,22];
 const CELL=200,cells=new Map(),pick=a=>a[rnd()*a.length|0];
 function plant(sp,x,z,sc){const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;c.list.push([sp,x,height(x,z)-.3,z,sc,vrnd()*7])}
-const chance=[0,.12,.92,.55,.035];
+const chance=[0,.10,.95,.42,.02]; // town,forest,scrub,open pasture
 // PCG-style scatter rules: slope limit per species, road exclusion buffer, min spacing, cover/elevation/moisture selection
 const slopeAt=(x,z)=>Math.hypot(height(x+10,z)-height(x-10,z),height(x,z+10)-height(x,z-10))/20;
 const SLOPE_MAX=[1.15,1.15,.95,.8,.7,.55,.6,.75,.9,.35,.7,.65,.8,.7,.8,.85,.8,.9,.9,.9,.5,.45,.95,.6]; // palms/kalo/coastal strict, ridge tolerant
@@ -867,7 +881,7 @@ const spaced=new Set(),spaceOK=(x,z)=>{const k=gk(Math.round(x/7),Math.round(z/7
 const speciesFor=(c,h,x,z)=>{const wet=h<45&&c==2; // moisture proxy: low wet valleys favour hau/kukui/ulu
  return vpick(c==1?TOWN:c==3?SCRUB:c==4?OPEN:h>250?RIDGE:h>90?MID:h<6?[20,21,12]:wet?[13,10,11,2,18]:LOW)};
 // second, denser pass offset from the first: mid/far canopy layer (cheap geometry, instanced)
-const extra=[];const chance2=[0,.08,.9,.45,.025];
+const extra=[];const chance2=[0,.07,.92,.36,.015];
 function plantExtra(sp,x,z,sc){const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);
  if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});
  if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;(c.extra??=[]).push([sp,x,height(x,z)-.3,z,sc,vrnd()*7]);extra.push(c.extra[c.extra.length-1])}
