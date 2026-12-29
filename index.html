@@ -716,7 +716,7 @@ const BIO={wet:new THREE.Color("#1f5c33"),dry:new THREE.Color("#66783a"),coast:n
 function biomeTint(col,x,z,h,c,amt){const wet=(c==2?1:c==3?.35:0)*(1-sstep(35,95,h)),dry=sstep(140,300,h)*(c==2?.25:1),coast=h>0?1-sstep(3,14,h):0;
  if(wet)col.lerp(BIO.wet,wet*amt);if(dry)col.lerp(BIO.dry,dry*amt);if(coast)col.lerp(BIO.coast,coast*amt*.45);return col}
 const rockA=new THREE.Color("#525f47"),rockB=new THREE.Color("#7c8266"),scree=new THREE.Color("#86855f"),RC=new THREE.Color();
-for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||h<2)){pos.setY(i,-3);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue}pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
+for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||(h<12&&Math.hypot(W+gx*S-2050,N+gz*S-1650)>260))){pos.setY(i,-3);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue} // ocean shallows sunk: uniform ocean, no coral/reef patches (Mokoli'i exempt)pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
  const dx=((H[i+1]??h)-(H[i-1]??h))/(2*S),dz=((H[i+nx]??h)-(H[i-nx]??h))/(2*S),slope=Math.hypot(dx,dz);
  C.set(tone[LC[i]||4]);if(h<1)C.set("#4d8f3f").offsetHSL(0,0,((gx*7+gz*13)%5-2)*.015);
  if(h>=1){const strata=.5+.5*Math.sin(h*.42+Math.sin(gx*.11)*2.2+gz*.05);
@@ -733,7 +733,6 @@ for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,
    if(LC[i]==2||LC[i]==3){const m=((Math.sin(gx*12.9898+gz*78.233)*43758.5453)%1+1)%1;C.lerp(new THREE.Color(m<.5?"#24512c":"#47763a"),.30*(1-sstep(.7,1.15,slope)))} // canopy mottle floor
    if(h<9&&(wx>950||wz>1250))C.lerp(new THREE.Color("#c9bd8a"),.38); // coastal sand-scrub fringe
   } // ground tint gradient, rock faces exempt
- if(b!=1&&h<12)C.lerp(new THREE.Color("#2fa8bc"),.88); // shallow water/shoals: turquoise, no tan reef patches
  if(h>250)C.multiplyScalar(.93);if(b!=1){const g=(C.r+C.g+C.b)/3;C.setRGB(C.r*.78+g*.22,C.g*.78+g*.22,C.b*.78+g*.22).multiplyScalar(.96)}col.push(C.r,C.g,C.b)} // outside property: desaturated
 tg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));tg.computeVertexNormals();
 const terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}));scene.add(terrain);
@@ -1299,10 +1298,10 @@ scatter(Z_.moa,70,3,"walk",open);scatter(Z_.puaa,30,2.6,"walk",woods);scatter(Z_
 scatter(Z_.apapane,30,3.5,"perch",h=>h>60);scatter(Z_.elepaio,30,3.5,"perch",woods);scatter(Z_.gecko,20,4,"walk",h=>h>=1&&h<30);
 for(const[f,n]of[[Z_.iwa,10],[Z_.koae,12],[Z_.manu,14],[Z_.pueo,8],[Z_.bat,8]])scatter(f,n,5,"fly",land);
 for(const[t,cx,cz,n]of herds)if(t=="pig"||t=="hen")for(let i=0;i<n;i++)addWild(t=="pig"?Z_.puaa:Z_.moa,cx+rnd()*30-15,cz+rnd()*30-15,t=="pig"?2.6:3,"walk");
-// water birds on the fishpond edge and turtles in the bay
+// water birds on the fishpond edge; honu in the ocean only, never in the pond
 const pond=D.stops.find(s=>s[0].includes("Fishpond")),isle=D.stops.find(s=>s[0].includes("Sugar"));
-function shore(make,n,sc,mode,c){for(let i=0,t=0;i<n&&t<9000;t++){const x=c[1]+rnd()*900-450,z=c[2]+rnd()*900-450,h=height(x,z);if(mode=="swim"?h>-4:!(h>-4&&h<3)||onRoad(x,z))continue;addWild(make,x,z,sc,mode);i++}}
-shore(Z_.aeo,18,4,"wade",pond);shore(Z_.alae,14,4,"wade",pond);shore(Z_.auku,10,4,"wade",pond);shore(Z_.honu,14,4,"swim",pond);shore(Z_.honu,8,4,"swim",isle);
+function shore(make,n,sc,mode,c){for(let i=0,t=0;i<n&&t<9000;t++){const x=c[1]+rnd()*900-450,z=c[2]+rnd()*900-450,h=height(x,z);if(mode=="swim"?(h>-4||bmAt(x,z)==2):!(h>-4&&h<3)||onRoad(x,z))continue;addWild(make,x,z,sc,mode);i++}}
+shore(Z_.aeo,18,4,"wade",pond);shore(Z_.alae,14,4,"wade",pond);shore(Z_.auku,10,4,"wade",pond);shore(Z_.honu,16,4,"swim",["Ocean",540,1980]);shore(Z_.honu,14,4,"swim",["Ocean",1550,1150]);shore(Z_.honu,12,4,"swim",isle);
 let animScan=0,animFrame=0;const animNear=[];
 function animals(t,fx,fz,range){animFrame++;
  if(t-animScan>.33){animScan=t;animNear.length=0; // 3Hz scan: visibility + nearest-10 detailed tier
@@ -1337,9 +1336,22 @@ B(46,.6,26,"#ecd9a8",650,1690,.15,.3);B(1,9,1,"#5a5a5a",650,1678);B(1,9,1,"#5a5a
 {const net=mesh(new THREE.PlaneGeometry(24,6),"#ffffff",650,Math.max(3,height(650,1690))+6,1690);net.rotation.y=Math.PI/2;net.material.transparent=true;net.material.opacity=.45}
 for(let i=0;i<6;i++){const k=mesh(new THREE.ConeGeometry(2.2,15,6),["#e8542e","#f2c230","#2e8cb8"][i%3],415+i*9,Math.max(3,height(430,1675))+3,1675);k.rotation.z=Math.PI/2;k.rotation.y=.25}
 for(const[px,pz]of[[575,1715],[475,1710]]){for(const[dx,dz]of[[-13,-9],[13,-9],[-13,9],[13,9]])B(1.5,10,1.5,"#6b4a2c",px+dx,pz+dz);const r=mesh(new THREE.ConeGeometry(24,8,4),"#8a5a34",px,Math.max(3,height(px,pz))+14,pz);r.rotation.y=Math.PI/4;r.scale.z=.72}
-for(let i=0;i<5;i++)for(let j=0;j<4;j++){const fx=300+i*62,fz=1280+j*62;if(!inBnd(fx,fz))B(34,1.2,10,"#3a3f44",fx,fz,.25,-3.2)}
-{for(const s of[-1,1]){const hull=mesh(new THREE.ConeGeometry(3,34,6),"#f5efdc",700+s*9,2.2,1245);hull.rotation.x=Math.PI/2}B(20,1.2,24,"#d9c9a8",700,1245,0,1.4);B(1.2,34,1.2,"#8a8a8a",700,1242,0,16);
- const sail=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,30),new THREE.Vector2(19,2)]);const sm=mesh(new THREE.ShapeGeometry(sail),"#fdf6e0",701,7,1242);LB("Catamaran",700,1245,42)}
+for(let i=0;i<5;i++)for(let j=0;j<4;j++){const fx=660+i*52,fz=1150+j*52;if(bmAt(fx,fz)==2)B(34,1.2,10,"#3a3f44",fx,fz,.25,-3.2)} // oyster cages in the east pond lobe
+LB("Oyster Cages",764,1228,20);
+{for(const s of[-1,1]){const hull=mesh(new THREE.ConeGeometry(3,34,6),"#f5efdc",540+s*9,2.2,1825);hull.rotation.x=Math.PI/2}B(20,1.2,24,"#d9c9a8",540,1825,0,1.4);B(1.2,34,1.2,"#8a8a8a",540,1822,0,16);
+ const sail=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,30),new THREE.Vector2(19,2)]);const sm=mesh(new THREE.ShapeGeometry(sail),"#fdf6e0",541,7,1822);LB("Ocean Voyage Catamaran",540,1825,42)} // Ocean Voyage vehicle, Secret Island ocean side
+// smaller double-hull pond ferry (no mast), back and forth across Moli'i Pond
+const ferry=new THREE.Group();scene.add(ferry);
+for(const s of[-1,1]){const hull=mesh(new THREE.ConeGeometry(2,20,6),"#f5efdc",s*6,1.6,0,ferry);hull.rotation.x=Math.PI/2}
+mesh(new THREE.BoxGeometry(14,1,16),"#d9c9a8",0,2.8,0,ferry);
+for(const bz of[-4,4])mesh(new THREE.BoxGeometry(10,.8,2),"#8a653c",0,3.7,bz,ferry);
+for(const[px,pz]of[[-6,-7],[6,-7],[-6,7],[6,7]])mesh(new THREE.BoxGeometry(.5,5,.5),"#6b4a2c",px,5.8,pz,ferry);
+mesh(new THREE.BoxGeometry(13,.6,15),"#2e8cb8",0,8.6,0,ferry);
+{const fl=label("Pond Ferry");fl.position.set(0,14,0);fl.scale.set(28,4.4,1);ferry.add(fl)}
+window.ferryFx=t=>{const A=[430,1225],Bp=[495,1580],dx=Bp[0]-A[0],dz=Bp[1]-A[1],u=(Math.sin(t*.045)+1)/2,e=u*u*(3-2*u);
+ ferry.position.set(A[0]+dx*e,Math.sin(t*1.3)*.25,A[1]+dz*e);
+ const turn=Math.tanh(Math.cos(t*.045)*2.5),side=1-turn*turn; // smooth turn at each dock
+ ferry.rotation.y=Math.atan2(dx*turn+dz*side*.6,dz*turn-dx*side*.6);ferry.rotation.z=Math.sin(t*1.1)*.02};
 for(let i=0;i<6;i++)B(90,1.6,7,i%2?"#4d8f3f":"#6aa84e",405,1015+i*14,.1,.6);
 LB("Gardens & Nursery",405,1050,22);
 for(let i=0;i<4;i++)B(56,1,20,i%2?"#3f7a52":"#2f86a6",-353,1745+i*26,.15,.4);
@@ -1447,7 +1459,7 @@ signList.push(
  ["'Apua Fishpond","fish",0,1032,1062,1262,-98],
  ["Makaha","fish",180,292,1588,430,1668],
  ["Route 83","bus",90,1340,252,1262,-98],
- ["Catamaran","ship",0,668,1218,540,1129],
+ ["Catamaran","ship",0,566,1735,540,1668],
  ["Kalo Lo'i","leaf",90,-322,1746,418,1129]);
 const octShape=()=>{const sh=new THREE.Shape();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*.5,y=Math.sin(a)*.5;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();return sh};
 const geos={
@@ -1984,7 +1996,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  hud(next);
  if(quiet>0&&(quiet-=dt)<=0)$("msg").hidden=true;
  mc.drawImage(base,0,0);for(const n in tours){if(n===sel.value)continue;mc.strokeStyle="rgba(150,150,150,.55)";mc.lineWidth=1;mc.beginPath();tours[n].forEach(q=>mc.lineTo((q[0]-X0)*K,(q[1]-Z0)*K));mc.stroke()}{const p=tours[sel.value];if(p){mc.strokeStyle="#ff7a1a";mc.lineWidth=2.4;mc.beginPath();p.forEach(q=>mc.lineTo((q[0]-X0)*K,(q[1]-Z0)*K));mc.stroke()}}for(const s of stops)dot(s.p[0],s.p[1],s.got?"#ffffff":"#ffd23f",4);dot(x,z,"#d7261e",5);if(drone)dot(dx2,dz2,"#00e5ff",5);
- ride(dt,now/1000);zipFx(dt);gfx(dt,now/1000);ren.render(scene,cam)});
+ ride(dt,now/1000);zipFx(dt);ferryFx(now/1000);gfx(dt,now/1000);ren.render(scene,cam)});
 })();
 </script>
 <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:2px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap">Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
