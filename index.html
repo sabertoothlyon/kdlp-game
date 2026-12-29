@@ -684,18 +684,18 @@ function bakeShade(geo) {
 
 
 const{W,N,s:S,nx,nz,roads,bld,tours,herds,kalo}=D;
-const BND=[[-635,-3446],[-537,-3407],[-336,-3295],[-220,-3244],[-165,-3241],[-47,-3259],[17,-3232],[157,-3132],[292,-3057],[343,-3014],[622,-2680],[800,-2572],[991,-2316],[1138,-2032],[1163,-1951],[1190,-1658],[1207,-1568],[1182,-1587],[1211,-1513],[1310,-1190],[1365,-786],[1454,-396],[1470,-118],[1498,60],[1499,166],[1523,349],[1526,438],[1508,437],[1550,657],[1535,656],[1570,802],[1602,907],[1635,1030],[1610,1220],[1545,1425],[1430,1595],[1318,1617],[1201,1591],[1074,1610],[929,1606],[759,1669],[638,1762],[461,1770],[374,1759],[371,1737],[328,1710],[335,1683],[305,1640],[69,1610],[80,1674],[123,1715],[153,1780],[149,1878],[88,1934],[118,2005],[-120,2116],[226,2472],[234,2498],[112,2557],[-51,2552],[-252,2500],[-400,2419],[-605,2253],[-828,2037],[-993,1944],[-1156,1807],[-1313,1741],[-1569,1582],[-1762,1480],[-1980,1397],[-2175,1301],[-2351,1231],[-2439,1174],[-2621,988],[-2293,817],[-1975,730],[-1886,686],[-1858,627],[-1917,516],[-1929,412],[-1901,251],[-1710,70],[-1761,-64],[-1702,-143],[-1696,-203],[-1324,-618],[-1300,-740],[-1387,-829],[-1415,-983],[-1344,-1272],[-1431,-1306],[-1581,-1508],[-1716,-1576],[-1743,-1654],[-1647,-2065],[-1471,-2326],[-1479,-2417],[-1449,-2582],[-1465,-2787],[-1445,-2866],[-1361,-2941],[-1206,-3006],[-1154,-3045],[-1157,-3229],[-1130,-3293],[-1055,-3367],[-976,-3380],[-767,-3342],[-724,-3364],[-692,-3420]];
+const BND=[[-635,-3446],[-537,-3407],[-336,-3295],[-220,-3244],[-165,-3241],[-47,-3259],[17,-3232],[157,-3132],[292,-3057],[343,-3014],[622,-2680],[800,-2572],[991,-2316],[1138,-2032],[1163,-1951],[1190,-1658],[1207,-1568],[1182,-1587],[1211,-1513],[1310,-1190],[1365,-786],[1454,-396],[1470,-118],[1498,60],[1499,166],[1523,349],[1526,438],[1508,437],[1550,657],[1535,656],[1570,802],[1602,907],[1635,1030],[1610,1220],[1545,1425],[1430,1595],[1318,1617],[1201,1591],[1074,1610],[929,1606],[759,1669],[638,1762],[461,1770],[374,1759],[371,1737],[328,1710],[335,1683],[305,1640],[69,1610],[80,1674],[123,1715],[153,1780],[149,1878],[88,1934],[118,2005],[-120,2116],[226,2472],[234,2498],[112,2557],[-51,2552],[-252,2500],[-400,2419],[-797,2282],[-992,2142],[-1050,2122],[-1341,1814],[-1500,1700],[-1668,1618],[-1917,1453],[-2137,1294],[-2322,1182],[-2351,1231],[-2439,1174],[-2621,988],[-2480,805],[-2161,787],[-2078,668],[-1990,491],[-2089,426],[-2119,390],[-2083,321],[-1886,140],[-1891,80],[-1896,-129],[-1764,-384],[-1504,-569],[-1444,-871],[-1552,-928],[-1601,-969],[-1381,-1460],[-1542,-1459],[-1581,-1621],[-1716,-1576],[-1664,-1802],[-1647,-2065],[-1471,-2326],[-1479,-2417],[-1449,-2582],[-1465,-2787],[-1445,-2866],[-1361,-2941],[-1206,-3006],[-1154,-3045],[-1157,-3229],[-1130,-3293],[-1055,-3367],[-976,-3380],[-958,-3342],[-917,-3363],[-880,-3395]];
 const POND=[[[903,968],[1016,986],[1054,1009],[1078,1060],[1071,1182],[1146,1288],[1165,1337],[1247,1408],[1258,1435],[1251,1480],[1173,1498],[1061,1555],[847,1551],[612,1225],[599,1132],[722,1064],[752,1018],[828,983]],[[480,1155],[531,1160],[567,1190],[610,1294],[716,1411],[800,1553],[645,1589],[512,1596],[304,1608],[92,1593],[14,1474],[35,1359],[60,1338],[167,1343],[203,1327],[326,1220]]]; // pond lobes traced from map white cutout, registered to Molii fishpond
 // rasterized boundary (outer green shape minus pond cutout) for O(1) tests
 const BX0=-2800,BZ0=-3650,BS=10,BW=460,BH=650,BM=new Uint8Array(BW*BH);
 const fillRing=(ring,v)=>{for(let j=0;j<BH;j++){const z=BZ0+(j+.5)*BS,xs=[];for(let i=0,k=ring.length-1;i<ring.length;k=i++){const[xi,zi]=ring[i],[xk,zk]=ring[k];if((zi>z)!==(zk>z))xs.push(xi+(z-zi)*(xk-xi)/(zk-zi))}xs.sort((a,b)=>a-b);for(let q=0;q+1<xs.length;q+=2){const a=Math.max(0,Math.ceil((xs[q]-BX0)/BS-.5)),b=Math.min(BW-1,Math.floor((xs[q+1]-BX0)/BS-.5));for(let i=a;i<=b;i++)BM[j*BW+i]=v}}};
-fillRing(BND,1);POND.forEach(r=>fillRing(r,0));
-const inBnd=(x,z)=>{const i=Math.floor((x-BX0)/BS),j=Math.floor((z-BZ0)/BS);return i>=0&&j>=0&&i<BW&&j<BH&&BM[j*BW+i]==1};
+fillRing(BND,1);POND.forEach(r=>fillRing(r,2));
+const bmAt=(x,z)=>{const i=Math.floor((x-BX0)/BS),j=Math.floor((z-BZ0)/BS);return i>=0&&j>=0&&i<BW&&j<BH?BM[j*BW+i]:0},inBnd=(x,z)=>bmAt(x,z)==1;
 const clampBnd=(px,pz,tx,tz)=>{if(inBnd(tx,tz))return[tx,tz];let lo=0,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;inBnd(px+(tx-px)*m,pz+(tz-pz)*m)?lo=m:hi=m}return[px+(tx-px)*lo,pz+(tz-pz)*lo]};
 window.__kdlpBoundary=BND;window.__kdlpPond=POND;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const LC=bytes(D.L);
-function height(x,z){const fx=(x-W)/S,fz=(z-N)/S,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=nx-1||j>=nz-1)return -5;const u=fx-i,v=fz-j,k=j*nx+i;const h=(H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+nx]*(1-u)+H[k+nx+1]*u)*v;return inBnd(x,z)?Math.max(h,3):-5}
+function height(x,z){const fx=(x-W)/S,fz=(z-N)/S,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=nx-1||j>=nz-1)return -5;const u=fx-i,v=fz-j,k=j*nx+i;const h=(H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+nx]*(1-u)+H[k+nx+1]*u)*v;const b=bmAt(x,z);return b==1?Math.max(h,3):b==2?-5:h>2?h:-5}
 const cover=(x,z)=>!inBnd(x,z)?0:LC[Math.round((z-N)/S)*nx+Math.round((x-W)/S)]||4;
 const grid=new Set(),G=6,gk=(i,j)=>i*100000+j;
 for(const[w,,p]of roads){const r=Math.ceil((w/2+4)/G);for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/G)||1;for(let k=0;k<=n;k++){const u=Math.round((a+(c-a)*k/n)/G),v=Math.round((b+(d-b)*k/n)/G);for(let q=-r;q<=r;q++)for(let t=-r;t<=r;t++)if(q*q+t*t<=r*r)grid.add(gk(u+q,v+t))}}}
@@ -716,7 +716,7 @@ const BIO={wet:new THREE.Color("#1f5c33"),dry:new THREE.Color("#8f8a4a"),coast:n
 function biomeTint(col,x,z,h,c,amt){const wet=(c==2?1:c==3?.35:0)*(1-sstep(35,95,h)),dry=sstep(140,300,h)*(c==2?.55:1),coast=h>0?1-sstep(3,14,h):0;
  if(wet)col.lerp(BIO.wet,wet*amt);if(dry)col.lerp(BIO.dry,dry*amt);if(coast)col.lerp(BIO.coast,coast*amt*.45);return col}
 const rockA=new THREE.Color("#5f4f42"),rockB=new THREE.Color("#8d7c68"),scree=new THREE.Color("#9c8b72"),RC=new THREE.Color();
-for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0;if(!inBnd(W+gx*S,N+gz*S)){pos.setY(i,-3);C.set("#d9c78d");col.push(C.r,C.g,C.b);continue}pos.setY(i,Math.max(h,3)); // land exactly the green shape; pond/outside sunk
+for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0,b=bmAt(W+gx*S,N+gz*S);if(b!=1&&(b==2||h<2)){pos.setY(i,-3);C.set("#d9c78d");col.push(C.r,C.g,C.b);continue}pos.setY(i,b==1?Math.max(h,3):h*Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12)); // full DEM to ridge crests, edge taper; pond/ocean sunk
  const dx=((H[i+1]??h)-(H[i-1]??h))/(2*S),dz=((H[i+nx]??h)-(H[i-nx]??h))/(2*S),slope=Math.hypot(dx,dz);
  C.set(tone[LC[i]||4]);if(h<1)C.set("#4d8f3f").offsetHSL(0,0,((gx*7+gz*13)%5-2)*.015);
  if(h>=1){const strata=.5+.5*Math.sin(h*.42+Math.sin(gx*.11)*2.2+gz*.05);
@@ -732,7 +732,7 @@ for(let i=0;i<pos.count;i++){const h=H[i];const gx=i%nx,gz=i/nx|0;if(!inBnd(W+gx
    if(LC[i]==2&&h<160)C.lerp(new THREE.Color("#1e4d2a"),.30*(1-sstep(.5,.9,slope))); // rainforest gulches
    if(h<9&&(wx>950||wz>1250))C.lerp(new THREE.Color("#c9bd8a"),.38); // coastal sand-scrub fringe
   } // ground tint gradient, rock faces exempt
- if(h>250)C.multiplyScalar(.86);col.push(C.r,C.g,C.b)}
+ if(h>250)C.multiplyScalar(.86);if(b!=1){const g=(C.r+C.g+C.b)/3;C.setRGB(C.r*.55+g*.45,C.g*.55+g*.45,C.b*.55+g*.45).multiplyScalar(.92)}col.push(C.r,C.g,C.b)} // outside property: desaturated
 tg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));tg.computeVertexNormals();
 const terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}));scene.add(terrain);
 const ocean=mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),"#25b3c7",0,-1,0);
@@ -873,7 +873,6 @@ const RIDGE=[0,0,1,2,2,3,4,5,6,7,7,8,22],MID=[2,10,10,10,5,6,8,17,19,18,0,22,22]
 const CELL=200,cells=new Map(),pick=a=>a[rnd()*a.length|0];
 function plant(sp,x,z,sc){const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;c.list.push([sp,x,height(x,z)-.3,z,sc,vrnd()*7])}
 const chance=[0,.10,.95,.42,.02]; // town,forest,scrub,open pasture
-// PCG-style scatter rules: slope limit per species, road exclusion buffer, min spacing, cover/elevation/moisture selection
 const slopeAt=(x,z)=>Math.hypot(height(x+10,z)-height(x-10,z),height(x,z+10)-height(x,z-10))/20;
 const SLOPE_MAX=[1.15,1.15,.95,.8,.7,.55,.6,.75,.9,.35,.7,.65,.8,.7,.8,.85,.8,.9,.9,.9,.5,.45,.95,.6]; // palms/kalo/coastal strict, ridge tolerant
 const roadBuffer=(x,z,r)=>onRoad(x,z)||onRoad(x+r,z)||onRoad(x-r,z)||onRoad(x,z+r)||onRoad(x,z-r)||onRoad(x+r*.7,z+r*.7)||onRoad(x-r*.7,z-r*.7);
@@ -951,8 +950,7 @@ const impTex=(()=>{const S2=256,cv=document.createElement("canvas");cv.width=cv.
  // contact AO ellipse baked at the base (fake blob shadow for the far tier)
  const ao=g.createRadialGradient(128,248,4,128,248,86);ao.addColorStop(0,"rgba(10,16,8,.5)");ao.addColorStop(1,"rgba(10,16,8,0)");
  g.save();g.translate(128,248);g.scale(1,.16);g.translate(-128,-248);g.fillStyle=ao;g.fillRect(30,160,196,176);g.restore();
- // canopy: leaf clusters inside a crown silhouette, grayscale value so instance tint carries species/biome colour
- for(let i=0;i<54;i++){const a=rr()*7,d=Math.pow(rr(),.55),cx=128+Math.cos(a)*d*104,cy=104+Math.sin(a)*d*88;
+  for(let i=0;i<54;i++){const a=rr()*7,d=Math.pow(rr(),.55),cx=128+Math.cos(a)*d*104,cy=104+Math.sin(a)*d*88;
   if(cy>196)continue;const v=120+rr()*120|0;g.fillStyle=`rgba(${v*.82|0},${v},${v*.78|0},${.75+rr()*.25})`;
   g.save();g.translate(cx,cy);g.rotate(rr()*7);g.beginPath();g.beginPath();const R=18+rr()*26;for(let q=0;q<5;q++){const aa=q/5*6.283+rr();q?g.lineTo(Math.cos(aa)*R,Math.sin(aa)*R*.72):g.moveTo(Math.cos(aa)*R,Math.sin(aa)*R*.72)}g.closePath();g.fill();g.restore()}
  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
@@ -1083,8 +1081,7 @@ function lod(x,z,reach=Q1.high?430:270,far=3000){for(const c of cells.values()){
  const gr=Q1.high?300:170;for(const f of grassChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d<gr}}
 // ---------- animals ----------
 const ANIMAL={cow:["#5a3a28",1],pied:["#f2efe6",1],sheep:["#e8e1d2",.6],pig:["#8d6a62",.55],hen:["#c8702e",.28]};
-{ // crowd optimisation: herds = 1 instanced draw call per type, vertex-shader graze/head-bob (VAT-equivalent), no shadow casting
- const herdMat=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true});
+{  const herdMat=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true});
  herdMat.onBeforeCompile=sh=>{sh.uniforms.uTime=windU;
   sh.vertexShader="uniform float uTime;\n"+sh.vertexShader.replace("#include <begin_vertex>",
   `#include <begin_vertex>
@@ -1530,7 +1527,6 @@ function truck(dt,t){const m=MO(),spd=v,a=clamp((spd-lastSpd)/dt,-60,60),yaw=cla
  if(ac){const n=ac.currentTime,r=Math.min(1,Math.abs(spd)/45),gas=key.g||auto?1:0,f=38+r*95+gas*8;
   eng1.frequency.setTargetAtTime(f,n,.12);eng2.frequency.setTargetAtTime(f*.503,n,.12);engF.frequency.setTargetAtTime(220+r*900+gas*250,n,.1);engG.gain.setTargetAtTime(god?0:(.07+r*.08+gas*.05)*RIDE.eng,n,.1);
   const paved=onRoad(x,z);roadF.frequency.setTargetAtTime(paved?500+r*900:900+r*1400,n,.1);roadG.gain.setTargetAtTime(god?0:r*(paved?.12:.3)*RIDE.road,n,.1)}}
-// walkers: heading eases through turns, wind-up before a peck, gait and step sound scale with size
 function walker(w,t,a,px,moving,head){const m=w.m,sc=m.scale.x,k=1-Math.exp(-adt*6/Math.sqrt(sc/3)),want=Math.cos(a)>=0?Math.PI/2:-Math.PI/2;
  m.rotation.y+=Math.atan2(Math.sin(want-m.rotation.y),Math.cos(want-m.rotation.y))*k;
  if(w.mode=="perch")return head&&peck(head,t,w.ph,moving);
