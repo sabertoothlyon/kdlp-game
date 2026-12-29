@@ -1376,10 +1376,10 @@ LB("Mokoliʻi",2129,1048,34) // label on the smaller DEM terrain island (peak h5
 barn(1005,305,.4);barn(760,620,-.3,"#8a653c");fence(1350,520,230,150);fence(900,430,190,115);
 LB("Cattle Paddocks",1350,520,24);
 LB("Puʻu ʻŌhulehule",-2621,800,55);
-const ZP=[[-933,-278],[-770,-540],[-570,-310],[-390,-580],[-190,-350],[10,-610],[210,-430]].map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
+const ZP=[[-853,-209],[-1459,-271],[-1461,-700],[-652,-166],[-1249,-929],[-1087,-53]] // Andy's red path: crossing zigzag across back of valley, past Upper Jurassic.map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
 for(const[x,y,z]of ZP){for(const[dx,dz]of[[-8,-8],[8,-8],[-8,8],[8,8]]){const leg=B(1.8,31,1.8,"#6b4a2c",x+dx,z+dz);leg.rotation.z=dx>0?.09:-.09}
  B(19,2,19,"#a9743f",x,z,0,30);const r=mesh(new THREE.ConeGeometry(17,7,4),"#7a4a30",x,y+9,z);r.rotation.y=Math.PI/4}
-const cablePt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*9,a[2]+(b[2]-a[2])*t];
+const cablePt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*Math.min(28,Math.hypot(b[0]-a[0],b[2]-a[2])*.045),a[2]+(b[2]-a[2])*t];
 for(let i=1;i<ZP.length;i++){const pts=[];for(let k=0;k<=12;k++)pts.push(cablePt(ZP[i-1],ZP[i],k/12));mesh(tube(pts,.22,0x333333,12),"#333333");
  const[a,b]=[ZP[i-1],ZP[i]],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),ox=-dz/l*20,oz=dx/l*20;
  for(let k=0;k<=16;k++){const t=k/16,[px,py,pz]=cablePt(a,b,t);B(7,.7,3.4,"#b08a55",px+ox,pz+oz,Math.atan2(dx,dz),py-Math.max(3,height(px+ox,pz+oz))-7)}
@@ -1391,10 +1391,14 @@ const rider=new THREE.Group();rider.visible=false;scene.add(rider);
  rb(3,4.6,2.2,"#2e8cb8",0,-8.6,0);mesh(new THREE.SphereGeometry(1.7,8,6),"#d9a878",0,-5.2,0,rider);
  for(const s of[-1,1]){const leg=rb(1.1,5.5,1.1,"#3f4a5a",s*1,-12.5,2.2);leg.rotation.x=-.9;const arm=rb(.9,5,.9,"#d9a878",s*2.1,-6.4,0);arm.rotation.z=s*.5}
  rb(3.6,.7,3.4,"#6b4a2c",0,-11.2,.6)}
-const zip={on:false,seg:0,t:0,sp:0};
+const zip={on:false,seg:0,t:0,sp:0};let zipYaw=0,zipPitch=0,zipDrag=null;
+ren.domElement.addEventListener("pointerdown",e=>{if(zip.on)zipDrag=[e.clientX,e.clientY]});
+addEventListener("pointermove",e=>{if(!zip.on||!zipDrag)return;zipYaw-=(e.clientX-zipDrag[0])*.008;zipPitch=Math.max(-.9,Math.min(.9,zipPitch-(e.clientY-zipDrag[1])*.006));zipDrag=[e.clientX,e.clientY]});
+addEventListener("pointerup",()=>zipDrag=null);
+ren.domElement.addEventListener("dblclick",()=>{zipYaw=0;zipPitch=0});
 const zb=document.createElement("button");zb.textContent="🪂 Zipline";$("bar").append(zb);
 const zh=document.createElement("div");zh.style.cssText="position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:10px;z-index:9999;background:rgba(20,30,25,.65);color:#fff;padding:8px 12px;border-radius:10px;font:600 15px system-ui;display:none";document.body.append(zh);
-function zipStart(){zip.on=true;zip.seg=0;zip.t=0;rider.visible=true;car.visible=false;zh.style.display="block";zb.textContent="🪂 Exit zipline";say("Harness on — zipline!")}
+function zipStart(){zip.on=true;zip.seg=0;zip.t=0;zipYaw=0;zipPitch=0;rider.visible=true;car.visible=false;zh.style.display="block";zb.textContent="🪂 Exit zipline";say("Harness on — zipline! Drag to look around 360°.")}
 function zipEnd(msg){zip.on=false;rider.visible=false;car.visible=true;zh.style.display="none";zb.textContent="🪂 Zipline";const e=ZP[Math.min(zip.seg+1,ZP.length-1)];x=e[0];z=e[2];dir=Math.atan2(ZP[ZP.length-1][0]-ZP[0][0],ZP[ZP.length-1][2]-ZP[0][2]);v=0;if(msg)say(msg)}
 zb.onclick=()=>zip.on?zipEnd("Back on the truck."):zipStart();
 window.zipFx=dt=>{if(window.__zipStart){window.__zipStart=0;zipStart()}if(!zip.on)return;
@@ -1404,8 +1408,8 @@ window.zipFx=dt=>{if(window.__zipStart){window.__zipStart=0;zipStart()}if(!zip.o
  const[px,py,pz]=cablePt(ZP[zip.seg],ZP[zip.seg+1],zip.t),[qx,qy,qz]=cablePt(ZP[zip.seg],ZP[zip.seg+1],Math.min(1,zip.t+.06));
  rider.position.set(px,py,pz);rider.rotation.y=Math.atan2(qx-px,qz-pz);rider.rotation.z=Math.sin(performance.now()*.0016)*.05;
  x=px;z=pz;v=0;dir=rider.rotation.y;
- cam.position.set(px-Math.sin(dir)*7,py-4.5,pz-Math.cos(dir)*7);cam.lookAt(qx,qy-13,qz);
- zh.textContent="🪂 "+Math.round(zip.sp*1.55)+" mph · cable "+(zip.seg+1)+"/"+(ZP.length-1)};
+ const ly=dir+zipYaw;cam.position.set(px-Math.sin(ly)*7,py-4.5+Math.sin(zipPitch)*4,pz-Math.cos(ly)*7);cam.lookAt(px+Math.sin(ly)*30,py-8+Math.tan(zipPitch)*30,pz+Math.cos(ly)*30);
+ zh.textContent="🪂 "+Math.round(zip.sp*1.55)+" mph · cable "+(zip.seg+1)+"/"+(ZP.length-1)+" · drag to look"};
 window.__kdlpPlaces={secret:[540,1668],zipline:ZP[0],park:[1360,1180],visitor:[1262,-98]};}
 
 // ---------- Kualoa wayfinding signs (asset: sabertoothlyon/kualoa-signs) ----------
@@ -1545,7 +1549,7 @@ box(5,2,8,"#b23a22",0,2.4,0);box(4.6,1.8,2.6,"#3f2f1e",0,4.2,1);box(5,.4,5,"#f1e
 for(const x of[-2.3,2.3]){for(const z of[-3,1.8])box(.3,3,.3,"#222222",x,4.6,z);for(const z of[-2.8,2.8])mesh(new THREE.CylinderGeometry(1.4,1.4,1, 6).rotateZ(Math.PI/2),"#222222",x*1.2,1.4,z,car)}
 car.scale.setScalar(.7);scene.add(car);const arrow=mesh(new THREE.ConeGeometry(1,3.2,4).rotateX(Math.PI/2),"#ffd23f");
 let[x,z]=stops[0].p,dir=Math.PI,v=0,count=0,quiet=7,sy=height(x,z),auto=null,hold=0,tk=0;
-if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-933;z=-278;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-853;z=-209;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
 const key={},keys={a:"l",arrowleft:"l",d:"r",arrowright:"r",w:"g",arrowup:"g",s:"b",arrowdown:"b"," ":"b"};
 for(const[e,on]of[["keydown",true],["keyup",false]])addEventListener(e,ev=>{const k=keys[ev.key.toLowerCase()];if(k){key[k]=on;if(on&&auto)setAuto(false);ev.preventDefault()}});
 for(const id of["l","r","g","b"]){const el=$(id);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key[id]=true;if(auto)setAuto(false)};el.onpointercancel=el.onlostpointercapture=()=>key[id]=false}
@@ -2164,7 +2168,7 @@ const PX_NOTES=[["Visitor Center","Start of the ranch tours — check in, gear u
 ["Boneyard","Scattered movie-set bones in the valley, a favorite photo stop on the movie sites tour."],
 ["Godzilla","Giant footprints from the 1998 Godzilla film, pressed into the valley floor."],
 ["Hawaiian Village","A traditional Hawaiian village site showing how early Hawaiians lived and farmed here."],
-["Zipline","Seven tandem ziplines zigzag across the back of Kaʻaʻawa Valley."],
+["Zipline","Five long cables zigzag and cross across the back of Kaʻaʻawa Valley, past Upper Jurassic. Drag to look around 360° while you fly."],
 ["Indominus","The Indominus Rex paddock from Jurassic World — keep hands inside the vehicle."],
 ["Fishpond","Mōliʻi Fishpond, an 800-year-old Hawaiian fishpond still raising fish and oysters."],
 ["Mango","Mango Lookout — one of the best views back across the ranch to the bay."],
