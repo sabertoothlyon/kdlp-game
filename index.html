@@ -1333,16 +1333,6 @@ LB("ʻApua Fishpond",1065,1095,24);LB("Kualoa Regional Park",1360,1180,30);
 barn(1005,305,.4);barn(760,620,-.3,"#8a653c");fence(1350,520,230,150);fence(900,430,190,115);
 LB("Cattle Paddocks",1350,520,24);
 LB("Puʻu ʻŌhulehule",-2621,800,55);
-// Kissing Gorillas: twin craggy vegetation-capped outcrops near Jurassic Park log / Ka'a'awa Stream
-{const crag=(cx,cz,r,hh,seed)=>{const g=new THREE.IcosahedronGeometry(r,2),p=g.attributes.position,v=new THREE.Vector3();
- for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*.31+seed)*Math.cos(v.y*.27-seed)+Math.sin(v.z*.37+seed*2)*.7;
-  v.multiplyScalar(1+n*.16);v.y*=hh/r;if(v.y<0)v.y*=.35;p.setXYZ(i,v.x,v.y,v.z)}
- g.computeVertexNormals();const m=mesh(g,"#8a7a68",cx,Math.max(3,height(cx,cz))+hh*.32,cz);m.rotation.y=seed;
- const cap=mesh(new THREE.IcosahedronGeometry(r*.82,1),"#3f6e35",cx,Math.max(3,height(cx,cz))+hh*.78,cz);cap.scale.y=.34;cap.rotation.y=seed+1;
- for(let k=0;k<9;k++){const a=k/9*6.28,tx=cx+Math.cos(a)*r*.55,tz=cz+Math.sin(a)*r*.55;
-  mesh(new THREE.ConeGeometry(4.5,13,6),"#2f6634",tx,Math.max(3,height(cx,cz))+hh*.82+5,tz)}};
- crag(345,-1775,42,46,1.7);crag(455,-1855,52,56,4.2);crag(400,-1690,26,30,2.9);
- LB("Kissing Gorillas",400,-1780,78)}
 const ZP=[[-933,-278],[-770,-540],[-570,-310],[-390,-580],[-190,-350],[10,-610],[210,-430]].map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
 for(const[x,y,z]of ZP){for(const[dx,dz]of[[-8,-8],[8,-8],[-8,8],[8,8]]){const leg=B(1.8,31,1.8,"#6b4a2c",x+dx,z+dz);leg.rotation.z=dx>0?.09:-.09}
  B(19,2,19,"#a9743f",x,z,0,30);const r=mesh(new THREE.ConeGeometry(17,7,4),"#7a4a30",x,y+9,z);r.rotation.y=Math.PI/4}
