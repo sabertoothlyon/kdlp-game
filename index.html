@@ -681,7 +681,7 @@ const cover=(x,z)=>!inBnd(x,z)?0:LC[Math.round((z-N)/S)*nx+Math.round((x-W)/S)]|
 const grid=new Set(),G=6,gk=(i,j)=>i*100000+j;
 for(const[w,,p]of roads){const r=Math.ceil((w/2+4)/G);for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/G)||1;for(let k=0;k<=n;k++){const u=Math.round((a+(c-a)*k/n)/G),v=Math.round((b+(d-b)*k/n)/G);for(let q=-r;q<=r;q++)for(let t=-r;t<=r;t++)if(q*q+t*t<=r*r)grid.add(gk(u+q,v+t))}}}
 const onRoad=(x,z)=>grid.has(gk(Math.round(x/G),Math.round(z/G)));
-const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#aee3f5",700,3200);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#9fd9f2",1500,7000);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,1,40000);
 const ren=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});ren.info.autoReset=false;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
@@ -1220,7 +1220,7 @@ cv.addEventListener("wheel",e=>{if(god){e.preventDefault();gd*=Math.exp(e.deltaY
 function setGod(on){god=on;if(on){gx=x;gz=z;gyaw=dir;gd=700;gpit=.8;for(const k in key)key[k]=false}
  $("god").textContent="God mode: "+(on?"on":"off");$("god").setAttribute("aria-pressed",on);$("godbar").hidden=!on;
  for(const id of["l","r","g","b"])$(id).hidden=on;
- if(!on){scene.fog.near=700;scene.fog.far=3200;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+ if(!on){scene.fog.near=1500;scene.fog.far=7000;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
  else say("Drag to move. Pinch or scroll to zoom. Twist two fingers, or right-drag, to turn and tilt.");tick=0}
 $("god").onclick=()=>setGod(!god);
 $("top").onclick=()=>{gpit=1.55;gyaw=Math.PI;gd=Math.max(gd,2500);gx=x;gz=z;clampG()};
@@ -1262,7 +1262,7 @@ function droneStep(dt,t){const boost=dkey.boost?2.4:1,sp=95*boost;
  const back=27,cxp=dx2-sy2*back,cyp=dy2+10-Math.sin(dpit)*back,czp=dz2-cy2*back;
  cam.position.lerp(P3.set(cxp,Math.max(cyp,height(cxp,czp)+5),czp),Math.min(1,dt*7));
  cam.lookAt(dx2+sy2*60,dy2+Math.sin(dpit)*60,dz2+cy2*60);
- scene.fog.near=900;scene.fog.far=5200;
+ scene.fog.near=1800;scene.fog.far=8000;
  const head=((Math.atan2(sy2,cy2)*180/Math.PI)+360)%360;
  $("dHud").textContent="ALT "+Math.round(dy2-ground)+"m · "+Math.round(dspd)+" u/s · HDG "+String(Math.round(head)).padStart(3,"0")+"°";
  window.__kdlpDrone={on:true,x:dx2,z:dz2,alt:dy2-ground,inside:inBnd(dx2,dz2)}}
@@ -1535,7 +1535,7 @@ todSel.onchange=()=>{if(todSel.value!="auto")clockH=TODH[todSel.value];todSel.bl
 wxSel.onchange=()=>{wx=wxSel.value;wxSel.blur()};
 const SKYKEYS=[ // hour, sun color, sun int, hemi int, fog/sky tint, exposure
  [5.5,"#7a86b8",.25,.55,"#8fa3c4",.8],[6.6,"#ffb37a",1.5,1.15,"#e8c9a8",.92],
- [9,"#fff0cc",2.3,1.9,"#aee3f5",.95],[15.5,"#ffeec4",2.2,1.85,"#a8d4e6",.95],
+ [9,"#fff0cc",2.3,1.9,"#9fd9f2",.95],[15.5,"#ffeec4",2.2,1.85,"#9ccbe4",.95],
  [17.7,"#ff9e57",1.7,1.25,"#eec39a",.94],[18.8,"#c96f8e",.55,.8,"#9a8ab0",.86],
  [19.8,"#5a6fa8",.12,.42,"#33415e",.78],[24,"#5a6fa8",.12,.42,"#2c3850",.78]];
 const _c1=new THREE.Color(),_c2=new THREE.Color();
@@ -1554,7 +1554,7 @@ function applyClock(dt){
  sky.material.color.copy(fogC).lerp(_c2.set("#ffffff"),.45);
  ren.toneMappingExposure=lerp(a[5],b[5]);
  const mistK=wx=="mist"?.32:wx=="shower"?.55:1;
- if(!god){scene.fog.near=620*mistK;scene.fog.far=3050*mistK}
+ if(!god&&!drone){scene.fog.near=1500*mistK;scene.fog.far=7000*mistK}
  windAmp.value=(wx=="shower"?1.9:wx=="mist"?.55:1)*(calm.matches?0:1);
  terrHi.roughness=wx=="shower"?.5:1;terrHi.color.setScalar(wx=="shower"?.78:1);
  const dark=1-Math.max(0,Math.min(1,(el+.08)*3.2));
@@ -1641,7 +1641,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  if(!auto&&kind!='boat'&&height(x,z)<0&&!onRoad(x,z)){let bd=1e9,bx=x,bz=z;for(let i=0;i<roadPts.length;i++){const q=roadPts[i],d=(q[0]-x)**2+(q[1]-z)**2;if(d<bd&&height(q[0],q[1])>=0){bd=d;bx=q[0];bz=q[1]}}x=bx;z=bz;v=0}
  const y=Math.max(0,height(x,z));sy+=(y-sy)*Math.min(1,dt*10);car.position.set(x,sy+.8,z);car.rotation.y=dir;
  const cx=x-Math.sin(dir)*24,cz=z-Math.cos(dir)*24;
- if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+700;scene.fog.far=gd*4+3200;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
+ if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+1500;scene.fog.far=gd*4+7000;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
  else{cam.position.lerp(P3.set(cx,Math.max(sy+12,height(cx,cz)+7),cz),Math.min(1,dt*4));cam.lookAt(x,sy+4,z)}
  if((tick-=dt)<=0){tick=.4;drone?lod(dx2,dz2,0,1e9):god?lod(gx,gz,gd<450?330:0,1e9):lod(x,z)}
  truck(dt,now/1000);
