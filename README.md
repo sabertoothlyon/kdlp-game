@@ -18,3 +18,4 @@ Wayfinding signs added 2026-12-29 from the [kualoa-signs](https://github.com/sab
 - Live SiOV sky by default: real Honolulu time of day + Open-Meteo current weather for Kualoa (clear / trade shower / mist), refreshed every 10 min; manual time/weather still selectable.
 - Moving traffic: 3 UTVs and 4 ridden horses circulating on the UTV / Movie Sites / Horseback routes.
 - Photo mode (📷 button or P): HUD hidden, rule-of-thirds grid, drag to orbit, scroll to zoom, Capture downloads a PNG.
+- Stop set pieces: every named stop now has physical elements — Godzilla footprint trail, Jurassic fallen log, boneyard ribcage/skull, Battery Cooper bunker + sandbags, Upper Jurassic bunker dome, Indominus paddock fence/gate, Hawaiian village hale/imu/canoe, mango tree with fruit, saddle lookout railing/binoculars, visitor-center flags/banner, sugar-mill arch/gear, zipline harness rack, fishpond net rack/traps.

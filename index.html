@@ -2000,6 +2000,134 @@ function oceanExit(){setAuto(false);sel.value="Movie Sites & Ranch";kind=rideFor
 ob.onclick=()=>{if(sel.value=="Ocean Voyage"&&kind=="boat")oceanExit();
  else{sel.value="Ocean Voyage";kind="boat";RIDE=RIDES.boat;showRoute();setAuto(true);say("Ocean Voyage — sailing the catamaran out of Secret Island.")}};
 if(new URLSearchParams(location.search).has("ocean")){sel.value="Ocean Voyage";kind="boat";RIDE=RIDES.boat;showRoute();setAuto(true)}
+// ---------- stop set pieces: every named stop gets physical elements ----------
+(function(){
+ const gy=(x,z)=>Math.max(0,height(x,z));
+ const bx=(c,w,h,d,x,y,z,ry=0,rz=0,rx=0)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z);m.rotation.set(rx,ry,rz);return m};
+ const cy=(c,r1,r2,h,x,y,z,rz=0,rx=0,seg=10)=>{const m=mesh(new THREE.CylinderGeometry(r1,r2,h,seg),c,x,y,z);m.rotation.z=rz;m.rotation.x=rx;return m};
+ const sp=(c,r,x,y,z,sx=1,sy=1,sz=1)=>{const m=mesh(new THREE.SphereGeometry(r,10,8),c,x,y,z);m.scale.set(sx,sy,sz);return m};
+ const cone=(c,r,h,x,y,z,rz=0,rx=0,seg=8)=>{const m=mesh(new THREE.ConeGeometry(r,h,seg),c,x,y,z);m.rotation.z=rz;m.rotation.x=rx;return m};
+ const at=name=>{const s=D.stops.find(q=>q[0].includes(name));return s?[s[1],s[2]]:[0,0]};
+ let[x,z]=at("Visitor Center"),y=gy(x,z);
+ // Visitor Center: flag poles + banner arch (building/parking already spawn)
+ for(const[dx,c]of[[-26,"#1f7a8c"],[0,"#e0a01c"],[26,"#c2371f"]]){
+  cy("#8a8f94",.35,.45,26,x+dx,y+13,z-24);
+  bx(c,9,5,.3,x+dx+4.5,y+23,z-24)}
+ bx("#5a3a22",2,20,2,x-20,y+10,z+16);bx("#5a3a22",2,20,2,x+20,y+10,z+16);
+ bx("#175c2a",44,6,1,x,y+20,z+16);
+ {const l=label("KUALOA RANCH");l.position.set(x,y+20,z+17);l.scale.set(36,5.6,1);scene.add(l)}
+ [x,z]=at("Sugar Mill");y=gy(x,z);
+ // Sugar Mill: broken arch, mill gear, crates beside existing stone ruins
+ bx("#9a8d7a",3,16,3,x-18,y+8,z+10);bx("#9a8d7a",3,11,3,x-4,y+5.5,z+10);
+ bx("#8d7f6c",17,3,3.4,x-11,y+16.5,z+10,0,.06);
+ {const gear=mesh(new THREE.TorusGeometry(6,1.1,8,18),"#5a4a3a",x+16,y+6,z+12);
+  for(let i=0;i<6;i++)bx("#5a4a3a",1.2,11,.8,x+16,y+6,z+12,0,i*Math.PI/6)}
+ bx("#a97c50",5,5,5,x+24,y+2.5,z+4,.4);bx("#96693f",4,4,4,x+24,y+7,z+4,.9);
+ [x,z]=at("Battery Cooper");y=gy(x,z);
+ // Battery Cooper: concrete bunker, doorway, slit, sandbags, antenna
+ bx("#8f948c",34,13,20,x+16,y+4.5,z,0,0);bx("#7c827a",36,2.5,22,x+16,y+12,z);
+ bx("#14181a",7,10,1,x+16,y+4,z+10.2);bx("#14181a",16,2,1,x+16,y+9.5,z+10.2);
+ for(let i=0;i<14;i++)sp(i%2?"#a08b5f":"#8f7a52",2.2,x-2+i*2.6,y+1,z+15,1.25,.55,.8);
+ cy("#6a6f72",.18,.3,30,x+30,y+26,z-6);bx("#c2371f",4,2.4,.2,x+32,y+39,z-6);
+ [x,z]=at("Jurassic Park log");y=gy(x,z);
+ // Jurassic Park log: the fallen giant itself
+ {const log=cy("#6b4a2e",3.4,3.9,38,x+6,y+3.4,z+14,Math.PI/2,0,14);log.rotation.y=.5;
+  for(const e of[-19,19]){const cap=cy("#c9a877",3.3,3.3,.8,x+6+Math.cos(.5)*e,y+3.4,z+14-Math.sin(.5)*e,Math.PI/2,0,14);cap.rotation.y=.5}
+  for(let i=0;i<7;i++){const u=-16+i*5.3;sp("#3f6b2f",2.6,x+6+Math.cos(.5)*u,y+6.4,z+14-Math.sin(.5)*u,1.4,.45,1)}
+  for(const[dx,dz,rz]of[[-14,4,.9],[-4,-4,-.8],[8,5,1.1],[16,-3,-1]])
+   cy("#5d3f27",.7,1.1,9,x+dx,y+6,z+14+dz,rz);
+  for(let i=0;i<6;i++)cone("#5d3f27",1.1,8,x-12+Math.cos(i)*3,y+2,z+14+Math.sin(i)*3,Math.cos(i)*.9)}
+ [x,z]=at("Boneyard");y=gy(x,z);
+ // Boneyard: ribcage, spine, skull, scattered bones
+ for(let i=0;i<7;i++){const rib=mesh(new THREE.TorusGeometry(9-i*.55,0.75,7,16,Math.PI),"#e8e0cc",x-18+i*5.5,y+1,z+10);
+  rib.rotation.y=Math.PI/2}
+ cy("#ddd2b8",1.1,1.1,38,x-1,y+9.6,z+10,Math.PI/2);
+ sp("#e8e0cc",4.6,x+24,y+3.4,z+10,1.25,.85,.9);
+ bx("#e0d4ba",7,2.2,3.4,x+29,y+1.6,z+10);
+ sp("#2a241c",1.15,x+25.5,y+4.4,z+13.4);sp("#2a241c",1.15,x+25.5,y+4.4,z+6.6);
+ for(let i=0;i<9;i++){const bx2=x-26+((i*37)%52),bz=z-14+((i*23)%22),by=gy(bx2,bz);
+  cy("#e8e0cc",.55,.55,7,bx2,by+.7,bz,Math.PI/2).rotation.y=i*1.3;
+  sp("#e8e0cc",1.05,bx2+Math.sin(i*1.3)*3.4,by+.8,bz+Math.cos(i*1.3)*3.4);
+  sp("#e8e0cc",1.05,bx2-Math.sin(i*1.3)*3.4,by+.8,bz-Math.cos(i*1.3)*3.4)}
+ [x,z]=at("Godzilla Footprints");y=gy(x,z);
+ // Godzilla Footprints: a trail of giant three-toed prints crossing the stop
+ for(let i=0;i<5;i++){const fx=x-34+i*17,fz=z+(i%2?9:-9),fy=gy(fx,fz),dirA=.12;
+  const sole=mesh(new THREE.CircleGeometry(6.4,18),"#4a3b28",fx,fy+.35,fz);
+  sole.rotation.x=-Math.PI/2;sole.rotation.z=dirA;sole.scale.set(.82,1.35,1);
+  const rim=mesh(new THREE.TorusGeometry(6.4,.85,6,20),"#6d5836",fx,fy+.4,fz);
+  rim.rotation.x=Math.PI/2;rim.scale.set(.82,1.35,.5);
+  for(const toe of[-4.6,0,4.6]){const tx=fx+toe,tz=fz+9.5;
+   const t=mesh(new THREE.CircleGeometry(2.15,12),"#4a3b28",tx,gy(tx,tz)+.35,tz);
+   t.rotation.x=-Math.PI/2;t.scale.set(.8,1.5,1);
+   cone("#5d4a30",1,4.6,tx,gy(tx,tz)+.7,tz+4.6,0,Math.PI/2.25)}}
+ [x,z]=at("Hawaiian Village");y=gy(x,z);
+ // Hawaiian Village: hale huts, imu pit, fence, canoe
+ for(const[dx,dz,ry,s]of[[-20,8,.3,1],[2,16,-.2,1.25],[22,6,.15,.9]]){
+  const hy=gy(x+dx,z+dz);
+  bx("#a98a5f",13*s,6*s,10*s,x+dx,hy+3*s,z+dz,ry);
+  cone("#8a6b3a",10.5*s,7*s,x+dx,hy+9.5*s,z+dz,0,0,4).rotation.y=ry+Math.PI/4;
+  bx("#2a2016",3.4*s,4.6*s,.6,x+dx,hy+2.3*s,z+dz+5.1*s,ry)}
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sp("#6d6a63",1.3,x+Math.cos(a)*5,y+.8,z-10+Math.sin(a)*5)}
+ sp("#3a2e20",3.4,x,y+.5,z-10,1,.35,1);
+ for(let i=0;i<12;i++)cy("#7a5c38",.32,.4,5,x-28+i*5,y+2.5,z-18,(i%3-1)*.06);
+ bx("#7a5c38",58,.5,.5,x,y+4,z-18);
+ {const hull=cy("#8a5a34",1.7,1.7,17,x+16,y+1.4,z-12,Math.PI/2,0,10);hull.scale.y=1;hull.rotation.y=.4;
+  bx("#a97c50",15,.5,2.6,x+16,y+2.6,z-12,.4)}
+ [x,z]=at("Zipline");y=gy(x,z);
+ // Zipline base: harness rack + flags (towers/cables already spawn)
+ bx("#5a3a22",.8,8,.8,x-14,y+4,z+10);bx("#5a3a22",.8,8,.8,x-2,y+4,z+10);
+ bx("#5a3a22",13,.8,.8,x-8,y+8,z+10);
+ for(let i=0;i<4;i++){bx(i%2?"#c2371f":"#1f7a8c",1.8,2.6,.5,x-12+i*3,y+6.2,z+10);
+  cy("#333333",.16,.16,2.4,x-12+i*3,y+4.6,z+10)}
+ for(const[dx,c]of[[12,"#e0a01c"],[20,"#1f7a8c"]]){cy("#8a8f94",.3,.4,20,x+dx,y+10,z+8);bx(c,7,4,.3,x+dx+3.5,y+18,z+8)}
+ [x,z]=at("Upper Jurassic Bunker");y=gy(x,z);
+ // Upper Jurassic Bunker: concrete dome, steel door, vent, JP plaque
+ sp("#8f948c",15,x+14,y+1,z+6,1.25,.62,1);
+ bx("#3d4448",8,11,1.2,x+14,y+5,z+19.5);bx("#14181a",5,2,1,x+14,y+9.5,z+20.2);
+ cy("#6a6f72",1.4,1.4,9,x+24,y+12,z);cone("#54595c",2.6,3,x+24,y+18,z);
+ {const l=label("JURASSIC PARK");l.position.set(x+14,y+15,z+20);l.scale.set(30,4.7,1);scene.add(l)}
+ [x,z]=at("Indominus Rex Paddock");y=gy(x,z);
+ // Indominus Rex Paddock: tall barred fence, gate, warning stripes
+ {const W2=42,D2=30,cx=x,cz=z+8;
+  for(let i=0;i<=14;i++){const px=cx-W2+i*(2*W2/14);
+   for(const pz of[cz-D2,cz+D2])cy("#9aa0a4",.45,.45,24,px,gy(px,pz)+12,pz)}
+  for(let i=0;i<=10;i++){const pz=cz-D2+i*(2*D2/10);
+   for(const px of[cx-W2,cx+W2])cy("#9aa0a4",.45,.45,24,px,gy(px,pz)+12,pz)}
+  for(const h of[6,13,20,23.6]){bx("#7d8388",2*W2,.7,.7,cx,y+h,cz-D2);bx("#7d8388",2*W2,.7,.7,cx,y+h,cz+D2);
+   bx("#7d8388",.7,.7,2*D2,cx-W2,y+h,cz);bx("#7d8388",.7,.7,2*D2,cx+W2,y+h,cz)}
+  bx("#54595c",18,20,1.4,cx,y+10,cz+D2+.8);
+  for(let i=0;i<6;i++)bx(i%2?"#1c1c1c":"#ffd23f",3,2.2,.4,cx-7.5+i*3,y+19,cz+D2+1.7);
+  const l=label("⚠ PADDOCK 11");l.position.set(cx,y+26,cz+D2+2);l.scale.set(32,5,1);scene.add(l)}
+ [x,z]=at("Fishpond");y=gy(x,z);
+ // Mōliʻi Fishpond: drying net rack + fish traps (pond/oysters/ferry already spawn)
+ bx("#5a3a22",.7,11,.7,x-24,y+5.5,z-8);bx("#5a3a22",.7,11,.7,x-6,y+5.5,z-8);
+ bx("#5a3a22",19,.7,.7,x-15,y+11,z-8);
+ {const net=new THREE.Mesh(new THREE.PlaneGeometry(17,8),new THREE.MeshLambertMaterial({color:"#c9b98a",transparent:true,opacity:.45,side:THREE.DoubleSide}));net.position.set(x-15,y+6.8,z-8);scene.add(net)}
+ for(let i=0;i<3;i++)cone("#a98a5f",3.2,6,x+8+i*8,gy(x+8+i*8,z-12)+3,z-12,0,Math.PI);
+ [x,z]=at("Mango Tree Lookout");y=gy(x,z);
+ // Mango Tree Lookout: the big mango tree, fruit, bench
+ cy("#5d4630",2.2,3.2,20,x+12,y+10,z+8,0,0,9);
+ for(const[rz,rx]of[[.7,0],[-.65,.3],[.2,-.7],[-.3,.65]])
+  cy("#5d4630",.8,1.3,13,x+12+Math.sin(rz)*5,y+22,z+8+Math.sin(rx)*5,rz,rx,7);
+ for(const[dx,dy,dz,r]of[[12,29,8,13],[2,26,4,9],[22,26,12,9],[12,25,18,8],[12,33,8,9]])
+  sp("#2f6b2a",r,x+dx,y+dy,z+dz,1.15,.72,1.15);
+ for(let i=0;i<26;i++){const a=i*2.4,r=6+(i%5)*1.8;
+  sp(i%3?"#f2a03d":"#e07b2a",.85,x+12+Math.cos(a)*r,y+24+(i%4)*2.2,z+8+Math.sin(a)*r)}
+ for(let i=0;i<8;i++)sp("#f2a03d",.8,x+4+i*2.2,y+.7,z+18+(i%3)*2);
+ bx("#7a5230",11,.8,3,x-10,y+2.6,z+10);bx("#7a5230",11,2.6,.7,x-10,y+4.4,z+8.6);
+ bx("#5a3a22",.8,2.6,.8,x-14,y+1.3,z+10);bx("#5a3a22",.8,2.6,.8,x-6,y+1.3,z+10);
+ [x,z]=at("Saddle Lookout");y=gy(x,z);
+ // Saddle Lookout: railing, bench, coin binoculars, stone cairn
+ for(let i=0;i<7;i++){const a=-.9+i*.3,px=x+Math.sin(a)*20,pz=z+Math.cos(a)*20;
+  cy("#6d5836",.4,.45,5.5,px,gy(px,pz)+2.7,pz)}
+ for(let i=0;i<6;i++){const a=-.75+i*.3,px=x+Math.sin(a)*20,pz=z+Math.cos(a)*20;
+  bx("#8a6b3a",7,.6,.6,px,gy(px,pz)+5.2,pz,-a)}
+ bx("#7a5230",11,.8,3,x,y+2.6,z-6);bx("#7a5230",11,2.6,.7,x,y+4.4,z-7.4);
+ cy("#54595c",.55,.7,6.5,x+10,y+3.2,z+4);
+ cy("#2e3a42",1.15,1.15,3.6,x+8.8,y+7.2,z+4,0,Math.PI/2.4,10);
+ cy("#2e3a42",1.15,1.15,3.6,x+11.2,y+7.2,z+4,0,Math.PI/2.4,10);
+ for(let i=0;i<5;i++)sp("#7d7a72",3.2-i*.45,x-14,y+1+i*1.9,z+6,1.15,.62,1);
+})();
 // ---------- additions: auto-quality, narration, SiOV live sky, traffic, photo mode ----------
 const pxCss=document.createElement("style");pxCss.textContent=
 "#pxCall{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;max-width:min(92vw,560px);z-index:30;background:rgba(24,32,28,.88);color:#fdf3d8;border:1px solid #d8b25c;border-radius:12px;padding:10px 14px;font:15px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}"+
