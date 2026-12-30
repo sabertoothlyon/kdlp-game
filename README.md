@@ -4,7 +4,7 @@ Low-poly 3D driving game around a stylized Kualoa Ranch: drive dirt trails, coll
 
 Live: https://sabertoothlyon.github.io/kdlp/
 
-Unofficial fan project. Elevation: USGS 3DEP 1 m lidar DEM (project HI_NOAAMauiOahu_2020_B20, Oʻahu collected Jan–Jul 2023), U.S. public domain, via USGS National Map ImageServer export resampled to the game grid (`assets/dem.bin`). Map data © OpenStreetMap contributors, land cover USGS.
+Unofficial fan project. Elevation: USGS 3DEP 1 m lidar DEM (project HI_NOAAMauiOahu_2020_B20, Oʻahu collected Jan–Jul 2023), U.S. public domain, staged 1 m tiles (EPSG:26904 UTM 4N, NAVD88) block-averaged to a 10 m game grid, 621×655 (`assets/dem.b64`, gzip+base64 text; sampled UTMx=619091+x, UTMy=2380088−1.0675z to preserve world alignment with roads/signs/boundary). Peak 690 m (Puʻu ʻŌhulehule). Map data © OpenStreetMap contributors, land cover USGS.
 
 Easter egg: a rigged T. rex patrols the Jurassic Park log (`?trex` jumps there, `?drone` starts flying). Model: "low-poly t-rex" (Blend #87231) from [Blend Swap](https://www.blendswap.com/blends/view/87231), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), marked Fan Art / non-commercial; converted from .blend to GLB with authored Walk/Idle clips. GLTFLoader vendored in `assets/` (Three.js, MIT).
 
