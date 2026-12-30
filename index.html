@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script id="ktheme-early">(function(){try{var v=localStorage.getItem('ktheme-'+location.pathname)||'vessel';if(v&&v!=='original')document.documentElement.setAttribute('data-ktheme',v)}catch(e){document.documentElement.setAttribute('data-ktheme','vessel')}})();</script>
-<meta charset="utf-8">
+<head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KDLP — Kualoa Drive Low Poly</title>
 <meta name="claude:search" content="An unofficial 3D driving game around a stylized Kualoa Ranch. Drive a ranch truck on dirt trails, collect stamps at stops, and follow a minimap. Also a virtual ranch tour or free-roam driving game.">
@@ -26,28 +25,6 @@ button{transition:scale .18s cubic-bezier(.2,1.8,.4,1)}button:active{scale:.9;tr
 @media (max-height:500px){#bar{gap:4px}#godbar{gap:4px}#bar select,#bar button{height:30px}}body:has(#godbar:not([hidden])) #msg{top:72%}
 </style>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Yellowtail&display=swap" rel="stylesheet">
-<style id="ktheme-css">
-#ktheme-picker{position:fixed;right:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:center;background:rgba(5,9,17,.88);border:1px solid rgba(0,212,255,.45);color:#e8f6ff;padding:6px 8px;font-family:"Share Tech Mono",monospace;font-size:12px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-#ktheme-picker select{background:#001423;color:#e8f6ff;border:1px solid rgba(0,212,255,.5);font:inherit;padding:3px}
-html[data-ktheme="vessel"] body{background:#050911!important;color:#e8f6ff!important;font-family:"Rajdhani",system-ui,sans-serif!important}
-
-html[data-ktheme="vessel"] h1,html[data-ktheme="vessel"] h2,html[data-ktheme="vessel"] h3{font-family:"Orbitron",sans-serif!important;color:#00f0ff!important;letter-spacing:.08em;text-shadow:0 0 12px rgba(0,240,255,.45)}
-html[data-ktheme="vessel"] button,html[data-ktheme="vessel"] input,html[data-ktheme="vessel"] select,html[data-ktheme="vessel"] textarea{border-color:rgba(0,212,255,.5)!important;font-family:"Share Tech Mono",monospace!important}
-html[data-ktheme="pirate"] body{background:#f3e5c3!important;color:#3b2a18!important;font-family:Georgia,serif!important}
-html[data-ktheme="pirate"] h1,html[data-ktheme="pirate"] h2,html[data-ktheme="pirate"] h3{font-family:Georgia,serif!important;color:#5a3d16!important;letter-spacing:.03em}
-html[data-ktheme="vice"] body{background:linear-gradient(160deg,#1b0533,#3d0a54 55%,#0b2a4a)!important;color:#ffe6f7!important;font-family:"Rajdhani",system-ui,sans-serif!important}
-html[data-ktheme="vice"] h1,html[data-ktheme="vice"] h2,html[data-ktheme="vice"] h3{font-family:"Yellowtail",cursive!important;color:#ff71ce!important;text-shadow:0 0 14px rgba(255,113,206,.65);letter-spacing:.02em}
-html[data-ktheme="kualoa"] body{background:#0e2a26!important;color:#eaf5ec!important}
-html[data-ktheme="kualoa"] h1,html[data-ktheme="kualoa"] h2,html[data-ktheme="kualoa"] h3{color:#f2d492!important}
-html[data-ktheme="plain"] body{background:#fff!important;color:#111!important;font-family:system-ui,sans-serif!important}
-html[data-ktheme="plain"] h1,html[data-ktheme="plain"] h2,html[data-ktheme="plain"] h3{color:#111!important;text-shadow:none!important}
-
-html[data-ktheme="vessel"] canvas{filter:saturate(1.15) contrast(1.06)}
-html[data-ktheme="pirate"] canvas{filter:sepia(.55) saturate(.85)}
-html[data-ktheme="vice"] canvas{filter:saturate(1.5) hue-rotate(-18deg)}
-html[data-ktheme="kualoa"] canvas{filter:saturate(1.1)}
-</style>
 </head>
 <body>
 <div id="hud" class="sign"><div id="near">Visitor Center</div><div id="info"></div></div>
@@ -703,7 +680,7 @@ const cover=(x,z)=>!inBnd(x,z)?0:LC[Math.round((z-N)/S)*nx+Math.round((x-W)/S)]|
 const grid=new Set(),G=6,gk=(i,j)=>i*100000+j;
 for(const[w,,p]of roads){const r=Math.ceil((w/2+4)/G);for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/G)||1;for(let k=0;k<=n;k++){const u=Math.round((a+(c-a)*k/n)/G),v=Math.round((b+(d-b)*k/n)/G);for(let q=-r;q<=r;q++)for(let t=-r;t<=r;t++)if(q*q+t*t<=r*r)grid.add(gk(u+q,v+t))}}}
 const onRoad=(x,z)=>grid.has(gk(Math.round(x/G),Math.round(z/G)));
-const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#9fd9f2",1500,7000);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#9fd9f2",1800,8000);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,1,40000);
 const ren=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});ren.info.autoReset=false;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
@@ -1586,7 +1563,7 @@ cv.addEventListener("wheel",e=>{if(god){e.preventDefault();gd*=Math.exp(e.deltaY
 function setGod(on){god=on;if(on){gx=x;gz=z;gyaw=dir;gd=700;gpit=.8;for(const k in key)key[k]=false}
  $("god").textContent="God mode: "+(on?"on":"off");$("god").setAttribute("aria-pressed",on);$("godbar").hidden=!on;
  for(const id of["l","r","g","b"])$(id).hidden=on;
- if(!on){scene.fog.near=1500;scene.fog.far=7000;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+ if(!on){scene.fog.near=1800;scene.fog.far=8000;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
  else say("Drag to move. Pinch or scroll to zoom. Twist two fingers, or right-drag, to turn and tilt.");tick=0}
 $("god").onclick=()=>setGod(!god);
 $("top").onclick=()=>{gpit=1.55;gyaw=Math.PI;gd=Math.max(gd,2500);gx=x;gz=z;clampG()};
@@ -1726,12 +1703,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(15000,24,12),new THREE.MeshBas
 const eq=skyTex.clone();eq.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(ren),env_=pm.fromEquirectangular(eq).texture;pm.dispose();
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.95;sun.intensity=2.3;hemi.intensity=1.9;
 for(const s of stops)s.label.material.toneMapped=false;
-// height fog: thicker in low ground (haze, no light shafts)
-const SC=THREE.ShaderChunk;
-SC.fog_pars_vertex="#ifdef USE_FOG\nvarying float vFogDepth;varying float vFogY;\n#endif";
-SC.fog_vertex="#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFogY=(transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition).y;\n#endif";
-SC.fog_pars_fragment=SC.fog_pars_fragment.replace("varying float vFogDepth;","varying float vFogDepth;varying float vFogY;");
-SC.fog_fragment=SC.fog_fragment.replace("gl_FragColor.rgb =","fogFactor=max(fogFactor,min(.6,(1.-exp(-max(vFogDepth-90.,0.)*.0011))*exp(-max(vFogY,0.)/55.)));\ngl_FragColor.rgb =");
+// atmospheric perspective matched to Valley Breach: linear distance fog only, no height-fog wash
 // terrain: vertex AO from concavity plus broad color variation
 {const c=tg.attributes.color;for(let i=0;i<c.count;i++){const gx_=i%nx,gz_=i/nx|0;let k=1;if(gx_>1&&gz_>1&&gx_<nx-2&&gz_<nz-2){const hollow=(H[i-2]+H[i+2]+H[i-2*nx]+H[i+2*nx])/4-H[i];k=1-clamp(hollow*.035,0,.4)}k*=.82+.36*nA[((gz_*7)&255)*256+((gx_*7)&255)];c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
 const tRep=[(nx-1)*S/45,(nz-1)*S/45],gT=repeat(ground,...tRep);
@@ -1938,13 +1910,13 @@ function applyClock(dt){
  sun.intensity=lerp(a[2],b[2])*(1-.58*cf-.18*pf); // cloud softens/dims sun proportionally
  hemi.intensity=lerp(a[3],b[3])*(1+.22*cf);hemi.color.copy(sun.color).lerp(_c2.set("#dff2ff"),.55);
  const fogC=_c1.set(a[4]).lerp(_c2.set(b[4]),u);
- fogC.lerp(_c2.set("#aebfc6"),cf*.42+pf*.25); // aerial perspective: blue-grey depth haze scales with cloud/rain
+ fogC.lerp(_c2.set("#aebfc6"),cf*.22+pf*.15); // aerial perspective matched to Valley Breach
  if(wx=="mist")fogC.lerp(_c2.set("#c4cfd2"),.35);if(wx=="shower")fogC.lerp(_c2.set("#7e939e"),.25);
  scene.fog.color.copy(fogC);scene.background.copy(fogC);
  sky.material.color.copy(fogC).lerp(_c2.set("#ffffff"),.45);
  ren.toneMappingExposure=lerp(a[5],b[5]);
- const mistK=(wx=="mist"?.42:wx=="shower"?.68:1)*(1-.38*cf-.22*pf);
- if(!god&&!drone){scene.fog.near=1050*mistK;scene.fog.far=6800*mistK} // gentle depth haze, back valley still visible
+ const mistK=(wx=="mist"?.42:wx=="shower"?.68:1)*(1-.18*cf-.12*pf);
+ if(!god&&!drone){scene.fog.near=1800*mistK;scene.fog.far=8000*mistK} // gentle depth haze, back valley still visible
  windAmp.value=Math.max(.3,Math.min(2.4,wxP.wind/15))*(calm.matches?0:1); // sway follows real wind km/h
  terrHi.roughness=1-.55*pf;terrHi.color.setScalar(1-.24*pf-.08*cf);
  const dark=1-Math.max(0,Math.min(1,(el+.08)*3.2));
@@ -2166,7 +2138,7 @@ const pxCss=document.createElement("style");pxCss.textContent=
 "#pxCall b{color:#ffd23f;display:block;font-size:17px}"+
 "#pxLive{position:fixed;left:10px;top:64px;z-index:20;background:rgba(5,9,17,.72);color:#bfefff;border:1px solid rgba(0,240,255,.45);border-radius:8px;padding:4px 8px;font:12px 'Share Tech Mono',monospace}"+
 "#pxFps{position:fixed;right:10px;bottom:10px;z-index:20;background:rgba(5,9,17,.6);color:#9fe8ff;border-radius:8px;padding:3px 7px;font:11px monospace}"+
-"body.px-photo #hud,body.px-photo #bar,body.px-photo #map,body.px-photo #cmp,body.px-photo #msg,body.px-photo #l,body.px-photo #r,body.px-photo #b,body.px-photo #g,body.px-photo #ktheme-picker,body.px-photo #pxLive,body.px-photo #pxFps,body.px-photo #pxCall{display:none!important}"+
+"body.px-photo #hud,body.px-photo #bar,body.px-photo #map,body.px-photo #cmp,body.px-photo #msg,body.px-photo #l,body.px-photo #r,body.px-photo #b,body.px-photo #g,body.px-photo #pxLive,body.px-photo #pxFps,body.px-photo #pxCall{display:none!important}"+
 "#pxBar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:40;display:none;gap:10px}body.px-photo #pxBar{display:flex}"+
 "#pxBar button{font:600 16px system-ui;padding:12px 20px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff}"+
 "#pxGrid{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;background:linear-gradient(to right,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px)),linear-gradient(to bottom,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px))}"+
@@ -2414,7 +2386,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  if(!auto&&kind!='boat'&&height(x,z)<0&&!onRoad(x,z)){let bd=1e9,bx=x,bz=z;for(let i=0;i<roadPts.length;i++){const q=roadPts[i],d=(q[0]-x)**2+(q[1]-z)**2;if(d<bd&&height(q[0],q[1])>=0){bd=d;bx=q[0];bz=q[1]}}x=bx;z=bz;v=0}
  const y=kind=="boat"?0:Math.max(0,height(x,z));sy+=(y-sy)*Math.min(1,dt*10);car.position.set(x,sy+.8,z);car.rotation.y=dir;
  const cd=kind=="boat"?58:24,co=kind=="boat"?15:0,cx=x-Math.sin(dir)*cd+Math.cos(dir)*co,cz=z-Math.cos(dir)*cd-Math.sin(dir)*co; // 3/4 chase view so the sail reads
- if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+1500;scene.fog.far=gd*4+7000;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
+ if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+1800;scene.fog.far=gd*4+8000;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
  else{cam.position.lerp(P3.set(cx,kind=="boat"?24:Math.max(sy+12,height(cx,cz)+7),cz),Math.min(1,dt*4));cam.lookAt(x,sy+(kind=="boat"?9:4),z)}
  if((tick-=dt)<=0){tick=.16;drone?lod(dx2,dz2,0,1e9):god?lod(gx,gz,gd<450?330:0,1e9):lod(x,z)}
  truck(dt,now/1000);
@@ -2436,19 +2408,11 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
 </script>
 <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:2px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap">Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
 
-<script id="ktheme-js">
-(function(){var KEY='ktheme-'+location.pathname;var cur='vessel';
-try{cur=localStorage.getItem(KEY)||document.documentElement.getAttribute('data-ktheme')||'vessel'}catch(e){}
-var wrap=document.createElement('label');wrap.id='ktheme-picker';wrap.innerHTML='THEME <select aria-label="Theme"><option value="original">Original</option><option value="vessel">Vessel Ops</option><option value="pirate">Pirate</option><option value="vice">Vice Sunset</option><option value="kualoa">Kualoa</option><option value="plain">Plain</option></select>';
-document.body.appendChild(wrap);var sel=wrap.querySelector('select');sel.value=cur;
-function apply(v){cur=v;if(v==='original')document.documentElement.removeAttribute('data-ktheme');else document.documentElement.setAttribute('data-ktheme',v);try{localStorage.setItem(KEY,v)}catch(e){}}
-sel.addEventListener('change',function(){apply(sel.value)});apply(cur);})();
-</script>
 <script>window.__lowpoly=true;document.title="KDLP — Kualoa Drive Low Poly";</script>
 <style id="open-ui">
 #menuBtn{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:10px;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,25,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
 @media (max-width:700px){
- body:not(.ui-open) #bar,body:not(.ui-open) #ktheme-picker,body:not(.ui-open) .ktheme-picker,body:not(.ui-open) #todbar,body:not(.ui-open) #weatherbar{display:none!important}
+ body:not(.ui-open) #bar,body:not(.ui-open) #todbar,body:not(.ui-open) #weatherbar{display:none!important}
  body:not(.ui-open) #hud{max-width:46vw;padding:6px 9px;font-size:12px;opacity:.92}
  body.ui-open #bar{max-height:62vh;overflow:auto}
  #bar select,#bar button{min-height:44px}
