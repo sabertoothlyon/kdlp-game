@@ -680,7 +680,7 @@ const cover=(x,z)=>!inBnd(x,z)?0:LC[Math.round((z-N)/S)*nx+Math.round((x-W)/S)]|
 const grid=new Set(),G=6,gk=(i,j)=>i*100000+j;
 for(const[w,,p]of roads){const r=Math.ceil((w/2+4)/G);for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/G)||1;for(let k=0;k<=n;k++){const u=Math.round((a+(c-a)*k/n)/G),v=Math.round((b+(d-b)*k/n)/G);for(let q=-r;q<=r;q++)for(let t=-r;t<=r;t++)if(q*q+t*t<=r*r)grid.add(gk(u+q,v+t))}}}
 const onRoad=(x,z)=>grid.has(gk(Math.round(x/G),Math.round(z/G)));
-const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#9fd9f2",1800,8000);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#d8dfd2");scene.fog=new THREE.Fog("#b7c5c2",1150,6800);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,1,40000);
 const ren=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});ren.info.autoReset=false;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
@@ -1563,7 +1563,7 @@ cv.addEventListener("wheel",e=>{if(god){e.preventDefault();gd*=Math.exp(e.deltaY
 function setGod(on){god=on;if(on){gx=x;gz=z;gyaw=dir;gd=700;gpit=.8;for(const k in key)key[k]=false}
  $("god").textContent="God mode: "+(on?"on":"off");$("god").setAttribute("aria-pressed",on);$("godbar").hidden=!on;
  for(const id of["l","r","g","b"])$(id).hidden=on;
- if(!on){scene.fog.near=1800;scene.fog.far=8000;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+ if(!on){scene.fog.near=1150;scene.fog.far=6800;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
  else say("Drag to move. Pinch or scroll to zoom. Twist two fingers, or right-drag, to turn and tilt.");tick=0}
 $("god").onclick=()=>setGod(!god);
 $("top").onclick=()=>{gpit=1.55;gyaw=Math.PI;gd=Math.max(gd,2500);gx=x;gz=z;clampG()};
@@ -1605,7 +1605,7 @@ function droneStep(dt,t){const boost=dkey.boost?2.4:1,sp=95*boost;
  const back=27,cxp=dx2-sy2*back,cyp=dy2+10-Math.sin(dpit)*back,czp=dz2-cy2*back;
  cam.position.lerp(P3.set(cxp,Math.max(cyp,height(cxp,czp)+5),czp),Math.min(1,dt*7));
  cam.lookAt(dx2+sy2*60,dy2+Math.sin(dpit)*60,dz2+cy2*60);
- scene.fog.near=1800;scene.fog.far=8000;
+ scene.fog.near=1150;scene.fog.far=6800;
  const head=((Math.atan2(sy2,cy2)*180/Math.PI)+360)%360;
  $("dHud").textContent="ALT "+Math.round(dy2-ground)+"m · "+Math.round(dspd)+" u/s · HDG "+String(Math.round(head)).padStart(3,"0")+"°";
  window.__kdlpDrone={on:true,x:dx2,z:dz2,alt:dy2-ground,inside:inBnd(dx2,dz2)}}
@@ -1696,16 +1696,16 @@ function surface(n,lo,bump,r0,r1,stretch=1){const hAt=(x,y)=>n[((y+256)%256)*256
 const nA=fbm(256,256,8,5,101),ground=surface(nA,175,9,.75,1),dirt=surface(fbm(256,256,6,5,202),165,11,.35,1),wood=surface(fbm(256,256,16,4,303),150,5,.55,.95,6),stone=surface(fbm(256,256,10,5,404),170,12,.6,.95);
 const repeat=(s,rx,ry)=>{const o={};for(const k in s){o[k]=s[k].clone();o[k].repeat.set(rx,ry)}return o};
 // sky with FBM clouds, also the environment map for glossy surfaces
-const sunDir=sun.position.clone().normalize(),cl=fbm(512,256,6,5,505),skyC=[new THREE.Color("#4f97d1"),new THREE.Color("#b9dde8")];
+const sunDir=sun.position.clone().normalize(),cl=fbm(512,256,6,5,505),skyC=[new THREE.Color("#5f97c4"),new THREE.Color("#e3e0cd")];
 const skyTex=canvasTex(512,256,(i,d,o)=>{const el=1-(i>>9)/255*2,t=Math.pow(clamp(1-el*1.6,0,1),2),k=clamp((cl[i]-.52)*4,0,1)*clamp(el*5,0,1);const A=skyC[0],B=skyC[1];
  const lin=c=>255*Math.pow(c,1/2.2);d[o]=lin(A.r+(B.r-A.r)*t)*(1-k)+248*k;d[o+1]=lin(A.g+(B.g-A.g)*t)*(1-k)+248*k;d[o+2]=lin(A.b+(B.b-A.b)*t)*(1-k)+246*k},true);
-const sky=new THREE.Mesh(new THREE.SphereGeometry(15000,24,12),new THREE.MeshBasicMaterial({color:0x9fd3ea,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(15000,24,12),new THREE.MeshBasicMaterial({color:0xc4d2cc,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
 const eq=skyTex.clone();eq.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(ren),env_=pm.fromEquirectangular(eq).texture;pm.dispose();
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.95;sun.intensity=2.3;hemi.intensity=1.9;
 for(const s of stops)s.label.material.toneMapped=false;
-// atmospheric perspective matched to Valley Breach: linear distance fog only, no height-fog wash
+// photo-matched atmospheric perspective: layered ridges in warm blue-grey haze, no grain overlay
 // terrain: vertex AO from concavity plus broad color variation
-{const c=tg.attributes.color;for(let i=0;i<c.count;i++){const gx_=i%nx,gz_=i/nx|0;let k=1;if(gx_>1&&gz_>1&&gx_<nx-2&&gz_<nz-2){const hollow=(H[i-2]+H[i+2]+H[i-2*nx]+H[i+2*nx])/4-H[i];k=1-clamp(hollow*.035,0,.4)}k*=.82+.36*nA[((gz_*7)&255)*256+((gx_*7)&255)];c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
+{const c=tg.attributes.color;for(let i=0;i<c.count;i++){const gx_=i%nx,gz_=i/nx|0;let k=1;if(gx_>1&&gz_>1&&gx_<nx-2&&gz_<nz-2){const hollow=(H[i-2]+H[i+2]+H[i-2*nx]+H[i+2*nx])/4-H[i];k=1-clamp(hollow*.035,0,.4)}k*=.96+.07*nA[((gz_*7)&255)*256+((gx_*7)&255)];c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
 const tRep=[(nx-1)*S/45,(nz-1)*S/45],gT=repeat(ground,...tRep);
 const terrHi=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}),terrLo=terrHi;
 terrain.receiveShadow=true;
@@ -1894,7 +1894,7 @@ todSel.onchange=()=>{if(todSel.value!="auto")clockH=TODH[todSel.value];todSel.bl
 wxSel.onchange=()=>{wx=wxSel.value;wxSel.blur()};
 const SKYKEYS=[ // hour, sun color, sun int, hemi int, fog/sky tint, exposure
  [5.5,"#7a86b8",.25,.55,"#8fa3c4",.8],[6.6,"#ffb37a",1.5,1.15,"#e8c9a8",.92],
- [9,"#fff0cc",2.3,1.9,"#9fd9f2",.95],[15.5,"#ffeec4",2.2,1.85,"#9ccbe4",.95],
+ [9,"#fff0cc",2.3,1.9,"#b9c9c6",.95],[15.5,"#ffeec4",2.2,1.85,"#b3c4c2",.95],
  [17.7,"#ff9e57",1.7,1.25,"#eec39a",.94],[18.8,"#c96f8e",.55,.8,"#9a8ab0",.86],
  [19.8,"#5a6fa8",.12,.42,"#33415e",.78],[24,"#5a6fa8",.12,.42,"#2c3850",.78]];
 const _c1=new THREE.Color(),_c2=new THREE.Color();
@@ -1910,13 +1910,13 @@ function applyClock(dt){
  sun.intensity=lerp(a[2],b[2])*(1-.58*cf-.18*pf); // cloud softens/dims sun proportionally
  hemi.intensity=lerp(a[3],b[3])*(1+.22*cf);hemi.color.copy(sun.color).lerp(_c2.set("#dff2ff"),.55);
  const fogC=_c1.set(a[4]).lerp(_c2.set(b[4]),u);
- fogC.lerp(_c2.set("#aebfc6"),cf*.22+pf*.15); // aerial perspective matched to Valley Breach
+ fogC.lerp(_c2.set("#aebfc6"),cf*.22+pf*.15); // photo-matched aerial perspective: layered ridges, warm haze
  if(wx=="mist")fogC.lerp(_c2.set("#c4cfd2"),.35);if(wx=="shower")fogC.lerp(_c2.set("#7e939e"),.25);
  scene.fog.color.copy(fogC);scene.background.copy(fogC);
  sky.material.color.copy(fogC).lerp(_c2.set("#ffffff"),.45);
  ren.toneMappingExposure=lerp(a[5],b[5]);
  const mistK=(wx=="mist"?.42:wx=="shower"?.68:1)*(1-.18*cf-.12*pf);
- if(!god&&!drone){scene.fog.near=1800*mistK;scene.fog.far=8000*mistK} // gentle depth haze, back valley still visible
+ if(!god&&!drone){scene.fog.near=1150*mistK;scene.fog.far=6800*mistK} // gentle depth haze, back valley still visible
  windAmp.value=Math.max(.3,Math.min(2.4,wxP.wind/15))*(calm.matches?0:1); // sway follows real wind km/h
  terrHi.roughness=1-.55*pf;terrHi.color.setScalar(1-.24*pf-.08*cf);
  const dark=1-Math.max(0,Math.min(1,(el+.08)*3.2));
@@ -2386,7 +2386,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  if(!auto&&kind!='boat'&&height(x,z)<0&&!onRoad(x,z)){let bd=1e9,bx=x,bz=z;for(let i=0;i<roadPts.length;i++){const q=roadPts[i],d=(q[0]-x)**2+(q[1]-z)**2;if(d<bd&&height(q[0],q[1])>=0){bd=d;bx=q[0];bz=q[1]}}x=bx;z=bz;v=0}
  const y=kind=="boat"?0:Math.max(0,height(x,z));sy+=(y-sy)*Math.min(1,dt*10);car.position.set(x,sy+.8,z);car.rotation.y=dir;
  const cd=kind=="boat"?58:24,co=kind=="boat"?15:0,cx=x-Math.sin(dir)*cd+Math.cos(dir)*co,cz=z-Math.cos(dir)*cd-Math.sin(dir)*co; // 3/4 chase view so the sail reads
- if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+1800;scene.fog.far=gd*4+8000;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
+ if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.2+1150;scene.fog.far=gd*3.2+6800;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
  else{cam.position.lerp(P3.set(cx,kind=="boat"?24:Math.max(sy+12,height(cx,cz)+7),cz),Math.min(1,dt*4));cam.lookAt(x,sy+(kind=="boat"?9:4),z)}
  if((tick-=dt)<=0){tick=.16;drone?lod(dx2,dz2,0,1e9):god?lod(gx,gz,gd<450?330:0,1e9):lod(x,z)}
  truck(dt,now/1000);
