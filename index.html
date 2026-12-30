@@ -699,7 +699,7 @@ const cover=(x,z)=>!inBnd(x,z)?0:LC[Math.round((z-N)/S)*nx+Math.round((x-W)/S)]|
 const grid=new Set(),G=6,gk=(i,j)=>i*100000+j;
 for(const[w,,p]of roads){const r=Math.ceil((w/2+4)/G);for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/G)||1;for(let k=0;k<=n;k++){const u=Math.round((a+(c-a)*k/n)/G),v=Math.round((b+(d-b)*k/n)/G);for(let q=-r;q<=r;q++)for(let t=-r;t<=r;t++)if(q*q+t*t<=r*r)grid.add(gk(u+q,v+t))}}}
 const onRoad=(x,z)=>grid.has(gk(Math.round(x/G),Math.round(z/G)));
-const scene=new THREE.Scene();scene.background=new THREE.Color("#d8dfd2");scene.fog=new THREE.Fog("#b7c5c2",1150,6800);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#d8dfd2");const HAZE=!location.search.includes("haze=off");scene.fog=new THREE.Fog("#aebfc6",HAZE?750:1150,HAZE?6400:6800); /* subtle aerial perspective: blue-grey distance haze, ?haze=off disables */
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,1,40000);
 const ren=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});ren.info.autoReset=false;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
@@ -1686,7 +1686,7 @@ cv.addEventListener("wheel",e=>{if(god){e.preventDefault();gd*=Math.exp(e.deltaY
 function setGod(on){god=on;if(on){gx=x;gz=z;gyaw=dir;gd=700;gpit=.8;for(const k in key)key[k]=false}
  $("god").textContent="God mode: "+(on?"on":"off");$("god").setAttribute("aria-pressed",on);$("godbar").hidden=!on;
  for(const id of["l","r","g","b"])$(id).hidden=on;
- if(!on){scene.fog.near=1150;scene.fog.far=6800;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+ if(!on){scene.fog.near=HAZE?750:1150;scene.fog.far=HAZE?6400:6800;for(const s of stops)s.label.scale.set(32,5,1);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
  else say("Drag to move. Pinch or scroll to zoom. Twist two fingers, or right-drag, to turn and tilt.");tick=0}
 $("god").onclick=()=>setGod(!god);
 $("top").onclick=()=>{gpit=1.55;gyaw=Math.PI;gd=Math.max(gd,2500);gx=x;gz=z;clampG()};
@@ -1728,7 +1728,7 @@ function droneStep(dt,t){const boost=dkey.boost?2.4:1,sp=95*boost;
  const back=27,cxp=dx2-sy2*back,cyp=dy2+10-Math.sin(dpit)*back,czp=dz2-cy2*back;
  cam.position.lerp(P3.set(cxp,Math.max(cyp,height(cxp,czp)+5),czp),Math.min(1,dt*7));
  cam.lookAt(dx2+sy2*60,dy2+Math.sin(dpit)*60,dz2+cy2*60);
- scene.fog.near=1150;scene.fog.far=6800;
+ scene.fog.near=HAZE?750:1150;scene.fog.far=HAZE?6400:6800;
  const head=((Math.atan2(sy2,cy2)*180/Math.PI)+360)%360;
  $("dHud").textContent="ALT "+Math.round(dy2-ground)+"m · "+Math.round(dspd)+" u/s · HDG "+String(Math.round(head)).padStart(3,"0")+"°";
  window.__kdlpDrone={on:true,x:dx2,z:dz2,alt:dy2-ground,inside:inBnd(dx2,dz2)}}
@@ -1831,6 +1831,11 @@ for(const s of stops)s.label.material.toneMapped=false;
 {const c=tg.attributes.color;for(let i=0;i<c.count;i++){const gx_=i%nx,gz_=i/nx|0;let k=1;if(gx_>1&&gz_>1&&gx_<nx-2&&gz_<nz-2){const hollow=(H[i-2]+H[i+2]+H[i-2*nx]+H[i+2*nx])/4-H[i];k=1-clamp(hollow*.035,0,.4)}k*=.96+.07*nA[((gz_*7)&255)*256+((gx_*7)&255)];c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}}
 const tRep=[(nx-1)*S/45,(nz-1)*S/45],gT=repeat(ground,...tRep);
 const terrHi=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true}),terrLo=terrHi;
+{const hazePatch=m=>{m.onBeforeCompile=sh=>{sh.uniforms.uHaze={value:HAZE?.28:0};
+ sh.vertexShader="varying float vWY;\n"+sh.vertexShader.replace("#include <fog_vertex>","#include <fog_vertex>\nvWY=(modelMatrix*vec4(transformed,1.)).y;");
+ sh.fragmentShader="varying float vWY;uniform float uHaze;\n"+sh.fragmentShader.replace("#include <fog_fragment>",
+  "#include <fog_fragment>\n{float hk=smoothstep(600.,4200.,vFogDepth)*(1.-smoothstep(40.,260.,vWY))*uHaze;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hk);} // valley haze: low ground hazier with distance, ridges stay clearer, layers depth");
+ };m.customProgramCacheKey=()=>"terrHaze"};hazePatch(terrHi);hazePatch(terrain.material)}
 terrain.receiveShadow=true;
 function worldUV(g,div){const p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[i*2]=p.getX(i)/div;u[i*2+1]=p.getZ(i)/div}g.setAttribute("uv",new THREE.BufferAttribute(u,2))}
 for(const[m,c]of roadM){worldUV(m.geometry,14);const col=m.material.color,sf=c?dirt:stone;m.material=new THREE.MeshLambertMaterial({flatShading:true,color:col,side:THREE.DoubleSide,vertexColors:true,transparent:true,depthWrite:false});m.receiveShadow=true;m.renderOrder=2}
@@ -2033,13 +2038,13 @@ function applyClock(dt){
  sun.intensity=lerp(a[2],b[2])*(1-.58*cf-.18*pf); // cloud softens/dims sun proportionally
  hemi.intensity=lerp(a[3],b[3])*(1+.22*cf);hemi.color.copy(sun.color).lerp(_c2.set("#dff2ff"),.55);
  const fogC=_c1.set(a[4]).lerp(_c2.set(b[4]),u);
- fogC.lerp(_c2.set("#aebfc6"),cf*.22+pf*.15); // photo-matched aerial perspective: layered ridges, warm haze
+ fogC.lerp(_c2.set("#a8bfca"),(HAZE?.18:0)+cf*.22+pf*.15); // photo-matched aerial perspective: layered ridges, warm haze
  if(wx=="mist")fogC.lerp(_c2.set("#c4cfd2"),.35);if(wx=="shower")fogC.lerp(_c2.set("#7e939e"),.25);
  scene.fog.color.copy(fogC);scene.background.copy(fogC);
  sky.material.color.copy(fogC).lerp(_c2.set("#ffffff"),.45);
  ren.toneMappingExposure=lerp(a[5],b[5]);
  const mistK=(wx=="mist"?.42:wx=="shower"?.68:1)*(1-.18*cf-.12*pf);
- if(!god&&!drone){scene.fog.near=1150*mistK;scene.fog.far=6800*mistK} // gentle depth haze, back valley still visible
+ if(!god&&!drone){scene.fog.near=(HAZE?750:1150)*mistK;scene.fog.far=(HAZE?6400:6800)*mistK} // gentle depth haze, back valley still visible
  windAmp.value=Math.max(.3,Math.min(2.4,wxP.wind/15))*(calm.matches?0:1); // sway follows real wind km/h
  terrHi.roughness=1-.55*pf;terrHi.color.setScalar(1-.24*pf-.08*cf);
  const dark=1-Math.max(0,Math.min(1,(el+.08)*3.2));
