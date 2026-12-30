@@ -1274,7 +1274,7 @@ function gecko() {
 
 return{iwa,koae,manu,pueo,bat,aeo,alae,auku,kolea,honu,apapane,elepaio,cardinal,mynah,moa,puaa,mongoose,gecko}})();
 const wild=[];
-function addWild(make,x,z,sc,mode){const m=make();m.scale.setScalar(sc);m.visible=false;scene.add(m);wild.push({m,x,z,mode,ph:rnd()*7,r:mode=="fly"?15+rnd()*40:2+rnd()*5,alt:mode=="fly"?18+rnd()*45:0})}
+function addWild(make,x,z,sc,mode){const m=make();m.scale.setScalar(sc);m.visible=false;scene.add(m);wild.push({m,x,z,mode,boar:make===Z_.puaa,home:[x,z],ph:rnd()*7,r:mode=="fly"?15+rnd()*40:2+rnd()*5,alt:mode=="fly"?18+rnd()*45:0})}
 const roadPts=roads.filter(r=>r[1]).flatMap(r=>r[2]);
 function scatter(make,n,sc,mode,ok){for(let i=0,t=0;i<n&&t<n*60;t++){const[a,b]=pick(roadPts),x=a+rnd()*90-45,z=b+rnd()*90-45;if(onRoad(x,z)||!ok(height(x,z),cover(x,z),x,z))continue;addWild(make,x,z,sc,mode);i++}}
 const land=h=>h>=1,open=(h,c)=>h>=1&&(c==4||c==3),woods=(h,c)=>h>=1&&c==2;
@@ -1286,12 +1286,67 @@ for(const[t,cx,cz,n]of herds)if(t=="pig"||t=="hen")for(let i=0;i<n;i++)addWild(t
 const pond=D.stops.find(s=>s[0].includes("Fishpond")),isle=D.stops.find(s=>s[0].includes("Sugar"));
 function shore(make,n,sc,mode,c){for(let i=0,t=0;i<n&&t<9000;t++){const x=c[1]+rnd()*900-450,z=c[2]+rnd()*900-450,h=height(x,z);if(mode=="swim"?(h>-4||bmAt(x,z)==2):!(h>-4&&h<3)||onRoad(x,z))continue;addWild(make,x,z,sc,mode);i++}}
 shore(Z_.aeo,18,4,"wade",pond);shore(Z_.alae,14,4,"wade",pond);shore(Z_.auku,10,4,"wade",pond);shore(Z_.honu,16,4,"swim",["Ocean",540,1980]);shore(Z_.honu,14,4,"swim",["Ocean",1550,1150]);shore(Z_.honu,12,4,"swim",isle);
+
+// ---------- wild boar: rigged GLB replaces the procedural puaa ----------
+function cloneSkinned(src){
+ const clone=src.clone(true),sN=[],cN=[],map=new Map();
+ src.traverse(o=>sN.push(o));clone.traverse(o=>cN.push(o));
+ sN.forEach((o,i)=>map.set(o,cN[i]));
+ clone.traverse(o=>{if(o.isSkinnedMesh){o.skeleton=o.skeleton.clone();
+  o.skeleton.bones=o.skeleton.bones.map(b=>map.get(b));o.bind(o.skeleton);
+  o.castShadow=true;o.frustumCulled=false}});
+ return clone}
+function boarSetClip(w,name){if(w.bclip===name)return;const next=w.bacts[name];if(!next)return;
+ next.reset().fadeIn(.35).play();
+ if(w.bacts[w.bclip])w.bacts[w.bclip].fadeOut(.35);
+ w.bclip=name}
+function boarStep(w){
+ const dt=Math.min(.05,adt||.016);
+ w.bt-=dt;
+ const dx=w.tx-w.x,dz=w.tz-w.z,dist=Math.hypot(dx,dz);
+ // bolt if the truck gets close
+ const pd=Math.hypot(w.x-x,w.z-z);
+ if(pd<16&&w.bs!=="flee"){w.bs="flee";w.bt=2.5;
+  const a=Math.atan2(w.x-x,w.z-z);w.tx=w.x+Math.sin(a)*46;w.tz=w.z+Math.cos(a)*46;boarSetClip(w,"run")}
+ if(w.bs==="idle"||w.bs==="sniff"){
+  if(w.bt<=0){const a=rnd()*6.28,r=8+rnd()*34;
+   w.tx=w.home[0]+Math.cos(a)*r;w.tz=w.home[1]+Math.sin(a)*r;
+   if(height(w.tx,w.tz)<1||onRoad(w.tx,w.tz)){w.tx=w.home[0];w.tz=w.home[1]}
+   w.bs="walk";boarSetClip(w,"walk")}}
+ else{ // walk / flee toward target
+  const speed=w.bs==="flee"?9.5:3.1;
+  if(dist<1.6||w.bt<-14){w.bs=rnd()<.55?"sniff":"idle";w.bt=2+rnd()*3.5;boarSetClip(w,w.bs)}
+  else{const want=Math.atan2(dx,dz);
+   w.bh+=Math.atan2(Math.sin(want-w.bh),Math.cos(want-w.bh))*Math.min(1,dt*3.2);
+   w.x+=Math.sin(w.bh)*speed*dt;w.z+=Math.cos(w.bh)*speed*dt;
+   if(w.bs==="flee"&&w.bt<=0){w.bs="walk";w.home=[w.x,w.z];boarSetClip(w,"walk")}}}
+ w.m.position.set(w.x,Math.max(-.3,height(w.x,w.z)),w.z);
+ w.m.rotation.y=w.bh;
+ if(w.d<210&&w.bmixer)w.bmixer.update(dt)}
+if(window.THREE&&THREE.GLTFLoader)new THREE.GLTFLoader().load("assets/wild-boar.glb",g=>{
+ const boars=wild.filter(w=>w.boar);
+ boars.forEach((w,i)=>{
+  while(w.m.children.length)w.m.remove(w.m.children[0]);
+  w.m.scale.setScalar(1);
+  const model=cloneSkinned(g.scene);
+  const sc=i%7===3?1.25:1.9+rnd()*.55; // a few piglets in the sounder
+  model.scale.setScalar(sc);
+  w.m.add(model);w.bm=model;
+  w.bmixer=new THREE.AnimationMixer(model);w.bacts={};
+  for(const c of g.animations)w.bacts[c.name]=w.bmixer.clipAction(c);
+  if(w.bacts.walk)w.bacts.walk.timeScale=1.15;
+  w.bs=i%2?"sniff":"idle";w.bt=1+rnd()*4;w.tx=w.x;w.tz=w.z;w.bh=rnd()*6.28;
+  w.bclip=null;boarSetClip(w,w.bs);
+  w.bmixer.update(rnd()*2)});
+ window.__boars={loaded:true,count:boars.length,clips:g.animations.map(a=>a.name)};
+},undefined,e=>{window.__boars={loaded:false,error:String(e&&e.message||e)}});
 let animScan=0,animFrame=0;const animNear=[];
 function animals(t,fx,fz,range){animFrame++;
  if(t-animScan>.33){animScan=t;animNear.length=0; // 3Hz scan: visibility + nearest-10 detailed tier
-  for(const w of wild){w.d=Math.hypot(w.x-fx,w.z-fz);w.m.visible=w.d<range;if(w.m.visible)animNear.push(w)}
+  for(const w of wild){w.d=Math.hypot(w.x-fx,w.z-fz);w.m.visible=w.d<(w.boar?Math.min(range,260):range);if(w.m.visible)animNear.push(w)}
   animNear.sort((a,b)=>a.d-b.d);animNear.forEach((w,i)=>w.detail=i<10||w.d<90)}
  for(const w of wild){const{m,x,z,mode,ph,r}=w;if(!m.visible)continue;
+  if(w.boar&&w.bm){boarStep(w);continue}
   if(!w.detail&&(animFrame+w.ph*10|0)%3)continue; // far tier updates 1/3 frames, glide via time-based paths
  const{wings,head}=m.userData,a=t*(mode=="fly"?.25:mode=="swim"?.15:.35)+ph,moving=Math.sin(a*2)>0;
  if(mode=="fly"){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;m.position.set(px,Math.max(0,height(x,z))+w.alt,pz);m.rotation.y=-a;const f=t*6+ph,fl=Math.sin(f+.5*Math.sin(f))*.45;for(let i=0;i<wings.length;i++)wings[i].rotation.z=fl*wings[i].userData.side}
@@ -1530,7 +1585,7 @@ box(5,2,8,"#b23a22",0,2.4,0);box(4.6,1.8,2.6,"#3f2f1e",0,4.2,1);box(5,.4,5,"#f1e
 for(const x of[-2.3,2.3]){for(const z of[-3,1.8])box(.3,3,.3,"#222222",x,4.6,z);for(const z of[-2.8,2.8])mesh(new THREE.CylinderGeometry(1.4,1.4,1, 6).rotateZ(Math.PI/2),"#222222",x*1.2,1.4,z,car)}
 car.scale.setScalar(.7);scene.add(car);const arrow=mesh(new THREE.ConeGeometry(1,3.2,4).rotateX(Math.PI/2),"#ffd23f");
 let[x,z]=stops[0].p,dir=Math.PI,v=0,count=0,quiet=7,sy=height(x,z),auto=null,hold=0,tk=0;
-if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-853;z=-209;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-853;z=-209;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("boar")){const b=wild.find(w=>w.boar);if(b){x=b.x+14;z=b.z+18;dir=Math.atan2(b.x-x,b.z-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
 const key={},keys={a:"l",arrowleft:"l",d:"r",arrowright:"r",w:"g",arrowup:"g",s:"b",arrowdown:"b"," ":"b"};
 for(const[e,on]of[["keydown",true],["keyup",false]])addEventListener(e,ev=>{const k=keys[ev.key.toLowerCase()];if(k){key[k]=on;if(on&&auto)setAuto(false);ev.preventDefault()}});
 for(const id of["l","r","g","b"]){const el=$(id);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key[id]=true;if(auto)setAuto(false)};el.onpointercancel=el.onlostpointercapture=()=>key[id]=false}
