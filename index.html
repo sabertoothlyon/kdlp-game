@@ -870,7 +870,8 @@ const make=[createOhiaGeometry,()=>createOhiaGeometry({blossomColor:0xf2b705}),c
 const geos=make.map(f=>{const g=f();bakeShade(g);return g});
 const RIDGE=[0,0,1,2,2,3,4,5,6,7,7,8,22],MID=[2,10,10,10,5,6,8,17,19,18,0,22,22],LOW=[10,10,16,17,18,19,11,12,13,21,22],OPEN=[16,21,13,22],TOWN=[20,20,13,14,15],SCRUB=[7,7,13,6,21,22];
 const CELL=200,cells=new Map(),pick=a=>a[rnd()*a.length|0];
-function plant(sp,x,z,sc){const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;c.list.push([sp,x,height(x,z)-.3,z,sc,vrnd()*7])}
+const AHU_CLEAR=[[1188,-1580],[1262,300]],ahuClear=(x,z)=>AHU_CLEAR.some(([a,b])=>Math.hypot(x-a,z-b)<36); // keep Ahupuaa signs clear of trees/grass
+function plant(sp,x,z,sc){if(ahuClear(x,z))return;const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;c.list.push([sp,x,height(x,z)-.3,z,sc,vrnd()*7])}
 const chance=[0,.10,.95,.42,.02]; // town,forest,scrub,open pasture
 const slopeAt=(x,z)=>Math.hypot(height(x+10,z)-height(x-10,z),height(x,z+10)-height(x,z-10))/20;
 const SLOPE_MAX=[1.15,1.15,.95,.8,.7,.55,.6,.75,.9,.35,.7,.65,.8,.7,.8,.85,.8,.9,.9,.9,.5,.45,.95,.6]; // palms/kalo/coastal strict, ridge tolerant
@@ -880,7 +881,7 @@ const speciesFor=(c,h,x,z)=>{const wet=h<45&&c==2; // moisture proxy: low wet va
  return vpick(c==1?TOWN:c==3?SCRUB:c==4?OPEN:h>250?RIDGE:h>90?MID:h<6?[20,21,12]:wet?[13,10,11,2,18]:LOW)};
 // second, denser pass offset from the first: mid/far canopy layer (cheap geometry, instanced)
 const extra=[];const chance2=[0,.07,.96,.55,.03];
-function plantExtra(sp,x,z,sc){const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);
+function plantExtra(sp,x,z,sc){if(ahuClear(x,z))return;const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let c=cells.get(k);
  if(!c)cells.set(k,c={x:(Math.floor(x/CELL)+.5)*CELL,z:(Math.floor(z/CELL)+.5)*CELL,list:[]});
  if(vegSeed!==DEFSEED)sc*=.88+hash01(sp,vegSeed,9)*.3;(c.extra??=[]).push([sp,x,height(x,z)-.3,z,sc,vrnd()*7]);extra.push(c.extra[c.extra.length-1])}
 function buildTrees(){
@@ -928,7 +929,7 @@ for(let z0=N+7;z0<N+(nz-1)*S;z0+=15)for(let x0=W+7;x0<W+(nx-1)*S;x0+=15){const x
   const fchance=[0,.06,.92,.65,.12];
   for(let z0=N+4;z0<N+(nz-1)*S;z0+=7)for(let x0=W+4;x0<W+(nx-1)*S;x0+=7){
    const h1=ih(x0,z0,1),x=x0+h1*8,z=z0+(h1*97%1)*8,c=cover(x,z),h=height(x,z);
-   if(h<1||h1*193%1>fchance[c]||roadBuffer(x,z,8))continue;
+   if(h<1||h1*193%1>fchance[c]||roadBuffer(x,z,8)||ahuClear(x,z))continue;
    if(c==4&&cover(x+42,z)!=2&&cover(x-42,z)!=2&&cover(x,z+42)!=2&&cover(x,z-42)!=2&&h1*57%1>.18)continue; // pasture fill only at forest/gulch edges, meadow cores stay open
    const pool=c==1?TOWN:c==3?SCRUB:c==4?OPEN:h>250?RIDGE:h>90?MID:h<6?[20,21,12]:(h<45&&c==2)?[13,10,11,2,18]:LOW;
    const h2=ih(x0,z0,4),sp=pool[h2*pool.length|0];if(slopeAt(x,z)>SLOPE_MAX[sp]+.2)continue;
@@ -1054,7 +1055,7 @@ const windU={value:0},windAmp={value:1};
  gm.customProgramCacheKey=()=>"grass";
  const rp3=roads.filter(r=>r[1]).flatMap(r=>r[2]);
  buildGrass=()=>{grassCount=0;const byCell=new Map();
- const addGrass=(x,z,tall)=>{const h=height(x,z),cv=cover(x,z);if(h<.5||!cv||onRoad(x,z)||slopeAt(x,z)>.95||(cv==1&&vrnd()<.6)||(cv==3&&vrnd()<.3))return;
+ const addGrass=(x,z,tall)=>{const h=height(x,z),cv=cover(x,z);if(ahuClear(x,z)||h<.5||!cv||onRoad(x,z)||slopeAt(x,z)>.95||(cv==1&&vrnd()<.6)||(cv==3&&vrnd()<.3))return;
   let patch=1;if(vegSeed!==DEFSEED){patch=hash01(Math.floor(x/90),Math.floor(z/90),vegSeed);if(vrnd()>.45+patch*.75)return} // density patches re-roll per seed
   const k=gk(Math.floor(x/CELL),Math.floor(z/CELL));let a=byCell.get(k);if(!a)byCell.set(k,a=[]);
   a.push([x,h-.05,z,((tall?2.9:1.7)+vrnd()*(tall?1.4:1.1))*(vegSeed===DEFSEED?1:.8+patch*.5),vrnd()*7]);grassCount++};
@@ -1586,10 +1587,10 @@ function ahupuaaTexture(name){const c=document.createElement("canvas");c.width=5
 // [x,z,ry,southFaceName,northFaceName] ry orients local +z (south face) along road
 const ahupuaaSigns=[
  [1188,-1580,0.30,"Ka\u02bba\u02bbawa","Kualoa"],
- [1235,315,-1.04,"Kualoa","Hakipu\u02bbu"]];
+ [1262,300,-1.04,"Kualoa","Hakipu\u02bbu"]];
 for(const[x,z,ry,south,north]of ahupuaaSigns){
- const grp=new THREE.Group();grp.position.set(x,Math.max(1.2,height(x,z)),z);grp.rotation.y=ry;scene.add(grp);
- const post=new THREE.Mesh(new THREE.BoxGeometry(.7,15,.7),mat("#8a8f94"));post.position.y=7.5;grp.add(post);
+ const grp=new THREE.Group();grp.position.set(x,Math.max(1.2,height(x,z)),z);grp.rotation.y=ry;if(z>0)grp.scale.setScalar(1.5);scene.add(grp); // purple sign larger: was not spotted
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.5,15,.16),mat("#8a8f94"));post.position.y=7.5;grp.add(post); // flat thin post flush between panels, never through faces
  const board=new THREE.Mesh(new THREE.BoxGeometry(7.6,11.4,.4),mat("#5d351e"));board.position.y=10.2;grp.add(board);
  for(const[name,rz,oz]of[[south,0,.23],[north,Math.PI,-.23]]){
   const f=new THREE.Mesh(new THREE.PlaneGeometry(7.6,11.4),
