@@ -993,12 +993,12 @@ const CH=400,farChunks=[];
 function buildFar(){const byChunk=new Map();
  const addFar=list=>{for(const p of list){const k=gk(Math.floor(p[1]/CH),Math.floor(p[3]/CH));let a=byChunk.get(k);if(!a)byChunk.set(k,a=[]);a.push(p)}};
  for(const c of cells.values()){addFar(c.list);if(c.extra)addFar(c.extra)}
- for(const a of byChunk.values()){const f=new THREE.InstancedMesh(farGeo,farMat,a.length);
+ for(const a of byChunk.values()){a.sort((p,q)=>hash01(p[1],p[3],vegSeed+77)-hash01(q[1],q[3],vegSeed+77));const f=new THREE.InstancedMesh(farGeo,farMat,a.length);
   f.setColorAt(0,C);const ca=f.instanceColor.array;
   a.forEach(([sp,x,y,z,sc,r,fo],i)=>{put(f,i,x,y,z,sc,r);biomeTint(C.set(FAR[sp]).multiplyScalar((fo?.82+hash01(x,z,vegSeed+31)*.36:.82+vrnd()*.36)*(vegSeed===DEFSEED?1:.92+hash01(sp,vegSeed,5)*.16)),x,z,y,cover(x,z),.38);ca[i*3]=C.r;ca[i*3+1]=C.g;ca[i*3+2]=C.b});
   f.computeBoundingSphere();f.userData.n=a.length;f.userData.x=a[0][1];f.userData.z=a[0][3];
   let sx=0,sz=0;for(const p of a){sx+=p[1];sz+=p[3]}f.userData.x=sx/a.length;f.userData.z=sz/a.length;
-  scene.add(f);farChunks.push(f)}
+  f.userData.r=CH*.72;scene.add(f);farChunks.push(f)}
  // understory canopy blobs: low icosahedron fill in forest/scrub for mid-distance density
  const bg=new THREE.IcosahedronGeometry(4.6,0);bg.scale(1,.55,1);
  const bm=new THREE.MeshLambertMaterial({flatShading:true,color:0xffffff});
@@ -1009,11 +1009,11 @@ function buildFar(){const byChunk=new Map();
   if(h<1||(c!=2&&c!=3)||r1*173%1>(c==2?.58:.36)||roadBuffer(x,z,9)||slopeAt(x,z)>.85)continue;
   const k=gk(Math.floor(x/CH),Math.floor(z/CH));let a=blobs.get(k);if(!a)blobs.set(k,a=[]);
   a.push([x,h+1.2,z,1+(r1*41%1)*.9,(r1*127%1)*7,c])}
- for(const a of blobs.values()){const im=new THREE.InstancedMesh(bg,bm,a.length);
+ for(const a of blobs.values()){a.sort((p,q)=>hash01(p[0],p[2],vegSeed+78)-hash01(q[0],q[2],vegSeed+78));const im=new THREE.InstancedMesh(bg,bm,a.length);
   a.forEach(([x,y,z,sc,r,c],i)=>{put(im,i,x,y,z,sc,r);im.setColorAt(i,biomeTint(C.set(c==2?"#2e5c2e":"#4f7440").multiplyScalar(.85+bh(x,z,11)*.35),x,z,y,c,.35))});
   im.computeBoundingSphere();im.userData.n=a.length;im.userData.blob=1;
   let sx=0,sz=0;for(const p of a){sx+=p[0];sz+=p[2]}im.userData.x=sx/a.length;im.userData.z=sz/a.length;
-  scene.add(im);farChunks.push(im)}}
+  im.userData.r=CH*.72;scene.add(im);farChunks.push(im)}}
 buildTrees();buildFar();if(vegSeed!==DEFSEED)seed=advState(seed,NA);
 // rock outcrops / talus boulders on steep faces
 const rockChunks=[];let rockCount=0;
@@ -1064,11 +1064,11 @@ const windU={value:0},windAmp={value:1};
   a.push([x,h-.05,z,((tall?2.9:1.7)+vrnd()*(tall?1.4:1.1))*(vegSeed===DEFSEED?1:.8+patch*.5),vrnd()*7]);grassCount++};
  for(const[a,b]of rp3)for(let i=0;i<30;i++){const ang=vrnd()*7,d=8.5+Math.pow(vrnd(),1.5)*46;
   addGrass(a+Math.cos(ang)*d,b+Math.sin(ang)*d,d<15&&vrnd()<.4)} // taller guinea grass at field/road edges
- for(const a of byCell.values()){const im=new THREE.InstancedMesh(gg,gm,a.length);
+ for(const a of byCell.values()){a.sort((p,q)=>hash01(p[0],p[2],vegSeed+79)-hash01(q[0],q[2],vegSeed+79));const im=new THREE.InstancedMesh(gg,gm,a.length);
   a.forEach(([x,y,z,sc,r],i)=>{put(im,i,x,y,z,sc,r);im.setColorAt(i,biomeTint(C.setHSL(.24+vrnd()*.05+(vegSeed===DEFSEED?0:(hash01(1,vegSeed,7)-.5)*.04),.55,.32+vrnd()*.2),x,z,y,cover(x,z),.45))});
   im.computeBoundingSphere();im.userData.n=a.length;
   let sx=0,sz=0;for(const p of a){sx+=p[0];sz+=p[2]}im.userData.x=sx/a.length;im.userData.z=sz/a.length;
-  im.visible=false;scene.add(im);grassChunks.push(im)}};
+  im.userData.r=CELL*.72;im.visible=false;scene.add(im);grassChunks.push(im)}};
  buildGrass();if(vegSeed!==DEFSEED)seed=advState(seed,NB);}
 let treeTotal=[...cells.values()].reduce((n,c)=>n+c.list.length,0);
 function vegHash(){let h=2166136261;for(const c of cells.values())for(const list of[c.list,c.extra||[]])for(const[sp,x,y,z,sc]of list)h=(Math.imul(h^(sp*1000003+(x*10|0)),16777619)+(z*10|0)+(sc*1000|0))>>>0;return h}
@@ -1092,12 +1092,15 @@ window.__krd.regen=regen;
  b.addEventListener("pointerup",()=>clearTimeout(lp));b.addEventListener("pointerleave",()=>clearTimeout(lp));
  b.addEventListener("click",e=>{if(held){held=false;return}if(e.shiftKey)return go(DEFSEED);
   let sd=vegSeed;while(sd===vegSeed)sd=1+Math.floor(Math.random()*99998);go(sd)});}
-function lod(x,z,reach=Q1.high?430:270,far=3000){for(const c of cells.values()){const d=Math.hypot(c.x-x,c.z-z),near=d<reach;
-  if(near&&!c.near){c.near=new THREE.Group();const by={};for(const p of c.list)(by[p[0]]??=[]).push(p);for(const sp in by){const im=new THREE.InstancedMesh(geos[sp],pmat,by[sp].length);by[sp].forEach(([,x,y,z,sc,r],i)=>{put(im,i,x,y,z,sc,r);im.setColorAt(i,biomeTint(C.setScalar(vegSeed===DEFSEED?1:.9+hash01(+sp,vegSeed,5)*.2),x,z,y,cover(x,z),.26))});im.computeBoundingSphere();c.near.add(im)}dressCell(c.near,by,c);scene.add(c.near)}
-  if(c.near){c.near.visible=near;if(d>1000){scene.remove(c.near);c.near.children.forEach(m=>m.dispose());c.near=null}}}
- for(const f of farChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d>230&&d<far}
- for(const f of rockChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d<far}
- const gr=Q1.high?300:170;for(const f of grassChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d<gr}}
+function lod(x,z,reach=Q1.high?430:270,far=3000){const want=[];
+ for(const c of cells.values()){const d=Math.hypot(c.x-x,c.z-z),near=d<reach||(c.near&&c.near.visible&&d<reach+110);
+  if(near&&!c.near)want.push([d,c]);
+  if(c.near){c.near.visible=near;if(d>1100){scene.remove(c.near);c.near.children.forEach(m=>m.dispose());c.near=null}}}
+ want.sort((a,b)=>a[0]-b[0]);
+ for(const[,c]of want.slice(0,3)){c.near=new THREE.Group();const by={};for(const p of c.list)(by[p[0]]??=[]).push(p);for(const sp in by){const im=new THREE.InstancedMesh(geos[sp],pmat,by[sp].length);by[sp].forEach(([,x,y,z,sc,r],i)=>{put(im,i,x,y,z,sc,r);im.setColorAt(i,biomeTint(C.setScalar(vegSeed===DEFSEED?1:.9+hash01(+sp,vegSeed,5)*.2),x,z,y,cover(x,z),.26))});im.computeBoundingSphere();c.near.add(im)}dressCell(c.near,by,c);scene.add(c.near)}
+ for(const f of farChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z),r=f.userData.r||0;f.visible=d+r>200&&d-r<far}
+ for(const f of rockChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d-560<far}
+ const gr=Q1.high?300:170;for(const f of grassChunks){const d=Math.hypot(f.userData.x-x,f.userData.z-z);f.visible=d-(f.userData.r||0)<gr}}
 // ---------- animals ----------
 const ANIMAL={cow:["#5a3a28",1],pied:["#f2efe6",1],sheep:["#e8e1d2",.6],pig:["#8d6a62",.55],hen:["#c8702e",.28]};
 {  const herdMat=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true});
@@ -1913,7 +1916,7 @@ todSel.setAttribute("aria-label","Time of day");wxSel.setAttribute("aria-label",
 for(const[v,l]of[["auto","Time: Auto"],["dawn","Dawn"],["day","Day"],["golden","Golden hour"],["dusk","Dusk"],["night","Night"]])todSel.add(new Option(l,v));
 for(const[v,l]of[["clear","Weather: Clear"],["shower","Trade shower"],["mist","Heavy mist"]])wxSel.add(new Option(l,v));
 todSel.value="day";$("bar").append(todSel,wxSel);
-let clockH=11.5,wx="clear";
+let clockH=11.5,wx="clear";const wxP={cloud:.25,wind:14,precip:0};window.__wxP=wxP;
 const TODH={dawn:6.4,day:11.5,golden:17.6,dusk:18.7,night:21.5};
 todSel.onchange=()=>{if(todSel.value!="auto")clockH=TODH[todSel.value];todSel.blur()};
 wxSel.onchange=()=>{wx=wxSel.value;wxSel.blur()};
@@ -1930,17 +1933,20 @@ function applyClock(dt){
  const u=(h-a[0])/Math.max(.01,b[0]-a[0]),lerp=(i,j)=>i+(j-i)*u;
  const az=(h-6)/12*Math.PI,el=Math.sin(az);
  sunDir.set(Math.cos(az)*.85,Math.max(.06,el),.45).normalize();
- sun.color.copy(_c1.set(a[1]).lerp(_c2.set(b[1]),u));sun.intensity=lerp(a[2],b[2]);
- hemi.intensity=lerp(a[3],b[3]);hemi.color.copy(sun.color).lerp(_c2.set("#dff2ff"),.55);
+ sun.color.copy(_c1.set(a[1]).lerp(_c2.set(b[1]),u));
+ const cf=Math.max(0,Math.min(1,wxP.cloud)),pf=Math.min(1,wxP.precip/2.5);
+ sun.intensity=lerp(a[2],b[2])*(1-.58*cf-.18*pf); // cloud softens/dims sun proportionally
+ hemi.intensity=lerp(a[3],b[3])*(1+.22*cf);hemi.color.copy(sun.color).lerp(_c2.set("#dff2ff"),.55);
  const fogC=_c1.set(a[4]).lerp(_c2.set(b[4]),u);
- if(wx=="mist")fogC.lerp(_c2.set("#c4cfd2"),.55);if(wx=="shower")fogC.lerp(_c2.set("#7e939e"),.45);
+ fogC.lerp(_c2.set("#aebfc6"),cf*.42+pf*.25); // aerial perspective: blue-grey depth haze scales with cloud/rain
+ if(wx=="mist")fogC.lerp(_c2.set("#c4cfd2"),.35);if(wx=="shower")fogC.lerp(_c2.set("#7e939e"),.25);
  scene.fog.color.copy(fogC);scene.background.copy(fogC);
  sky.material.color.copy(fogC).lerp(_c2.set("#ffffff"),.45);
  ren.toneMappingExposure=lerp(a[5],b[5]);
- const mistK=wx=="mist"?.32:wx=="shower"?.55:1;
- if(!god&&!drone){scene.fog.near=1500*mistK;scene.fog.far=7000*mistK}
- windAmp.value=(wx=="shower"?1.9:wx=="mist"?.55:1)*(calm.matches?0:1);
- terrHi.roughness=wx=="shower"?.5:1;terrHi.color.setScalar(wx=="shower"?.78:1);
+ const mistK=(wx=="mist"?.42:wx=="shower"?.68:1)*(1-.38*cf-.22*pf);
+ if(!god&&!drone){scene.fog.near=1050*mistK;scene.fog.far=6800*mistK} // gentle depth haze, back valley still visible
+ windAmp.value=Math.max(.3,Math.min(2.4,wxP.wind/15))*(calm.matches?0:1); // sway follows real wind km/h
+ terrHi.roughness=1-.55*pf;terrHi.color.setScalar(1-.24*pf-.08*cf);
  const dark=1-Math.max(0,Math.min(1,(el+.08)*3.2));
  for(const s of nightLights)s.material.opacity=dark*.9;
  headlamp.intensity=dark*260;return dark}
@@ -1966,9 +1972,9 @@ function gfx(dt,t){
  if(!Q1.user&&Q1.high&&t>6){fT+=dt;if(++fN==180){if(fT/fN>.022)quality(false);fN=fT=0}} // auto drop under about 45 fps
  sky.position.copy(cam.position);U.time.value=t;wn.offset.set(t*.006,t*.004);
  windU.value+=dt*(calm.matches?0:1);applyClock(dt);
- rain.visible=wx=="shower";
+ rain.visible=wx=="shower"||wxP.precip>.05;rain.material.opacity=.25+.45*Math.min(1,wxP.precip/2.5);
  if(rain.visible){rain.position.set(cam.position.x,cam.position.y-6,cam.position.z);
-  const rp=rainGeo.attributes.position;for(let i=0;i<rp.count;i++){let y=rp.getY(i)-dt*95;if(y<0)y+=90;rp.setY(i,y)}rp.needsUpdate=true}
+  const rp=rainGeo.attributes.position;for(let i=0;i<rp.count;i++){let y=rp.getY(i)-dt*(70+45*Math.min(1,wxP.precip/2.5));if(y<0)y+=90;rp.setY(i,y)}rp.needsUpdate=true}
  if((statT-=dt)<=0){statT=1;window.__krd.drawCalls=ren.info.render.calls;window.__krd.tris=ren.info.render.triangles;ren.info.reset();window.__krd.hour=+clockH.toFixed(2)}
  sun.target.position.copy(car.position);sun.position.copy(sunDir).multiplyScalar(220).add(car.position);
  sunV.value.copy(sunDir).transformDirection(cam.matrixWorldInverse);
@@ -2218,13 +2224,14 @@ async function pxFetchWx(){try{
   const c=(await r.json()).current,code=c.weather_code;
   pxLiveWx=(c.precipitation>0||(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)?"shower":
            (code===45||code===48||c.cloud_cover>=92)?"mist":"clear";
+  wxP.cloud=Math.max(0,Math.min(1,(c.cloud_cover||0)/100));wxP.wind=c.wind_speed_10m||14;wxP.precip=c.precipitation||0;
   const hh=pxHonoluluHour(),h12=((Math.floor(hh)+11)%12)+1,mm=String(Math.floor(hh%1*60)).padStart(2,"0");
-  pxLiveTxt="SiOV live · "+Math.round(c.temperature_2m)+"°C · wind "+Math.round(c.wind_speed_10m)+" km/h · "+pxLiveWx+" · "+h12+":"+mm+" HST";
+  pxLiveTxt="SiOV live · "+Math.round(c.temperature_2m)+"°C · wind "+Math.round(c.wind_speed_10m)+" km/h · cloud "+Math.round(c.cloud_cover||0)+"% · "+pxLiveWx+" · "+h12+":"+mm+" HST";
  }catch(e){pxLiveTxt="SiOV live unavailable — manual sky"}}
 pxFetchWx();setInterval(pxFetchWx,600000);
 todSel.onchange=()=>{if(todSel.value==="live")clockH=pxHonoluluHour();
  else if(todSel.value!=="auto")clockH=TODH[todSel.value];todSel.blur()};
-wxSel.onchange=()=>{wx=wxSel.value==="live"?pxLiveWx:wxSel.value;wxSel.blur()};
+wxSel.onchange=()=>{wx=wxSel.value==="live"?pxLiveWx:wxSel.value;if(wxSel.value!=="live")Object.assign(wxP,wx==="shower"?{cloud:.78,wind:28,precip:2}:wx==="mist"?{cloud:.96,wind:6,precip:.1}:{cloud:.15,wind:13,precip:0});wxSel.blur()};
 
 // --- 4) moving horses + UTVs on the tour routes ---
 function pxRoute(name){const p=tours[name];if(!p)return null;const seg=[];let total=0;
@@ -2409,7 +2416,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  const cd=kind=="boat"?58:24,co=kind=="boat"?15:0,cx=x-Math.sin(dir)*cd+Math.cos(dir)*co,cz=z-Math.cos(dir)*cd-Math.sin(dir)*co; // 3/4 chase view so the sail reads
  if(drone){}else if(god){const gy=Math.max(0,height(gx,gz)),f=Math.cos(gpit)*gd,px=gx-Math.sin(gyaw)*f,pz=gz-Math.cos(gyaw)*f;cam.position.set(px,Math.max(gy+Math.sin(gpit)*gd,height(px,pz)+8),pz);cam.lookAt(gx,gy,gz);scene.fog.near=gd*1.5+1500;scene.fog.far=gd*4+7000;const k=Math.max(1,gd/220);for(const s of stops)s.label.scale.set(32*k,5*k,1)}
  else{cam.position.lerp(P3.set(cx,kind=="boat"?24:Math.max(sy+12,height(cx,cz)+7),cz),Math.min(1,dt*4));cam.lookAt(x,sy+(kind=="boat"?9:4),z)}
- if((tick-=dt)<=0){tick=.4;drone?lod(dx2,dz2,0,1e9):god?lod(gx,gz,gd<450?330:0,1e9):lod(x,z)}
+ if((tick-=dt)<=0){tick=.16;drone?lod(dx2,dz2,0,1e9):god?lod(gx,gz,gd<450?330:0,1e9):lod(x,z)}
  truck(dt,now/1000);
  animals(now/1000,drone?dx2:god?gx:x,drone?dz2:god?gz:z,drone?700:god?(gd<900?600:0):350);
  trexEgg(dt,now/1000);
