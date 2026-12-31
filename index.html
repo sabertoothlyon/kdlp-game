@@ -5,33 +5,44 @@
 <title>KDLP — Kualoa Drive Low Poly</title>
 <meta name="claude:search" content="An unofficial 3D driving game around a stylized Kualoa Ranch. Drive a ranch truck on dirt trails, collect stamps at stops, and follow a minimap. Also a virtual ranch tour or free-roam driving game.">
 <style>
+:root{color-scheme:dark;--panel:rgba(16,20,24,.88);--panel-border:rgba(255,255,255,.14);--ink:#e8edf2;--muted:#8fa3b5;--accent:#2e8f6e;--ctl:rgba(255,255,255,.07);--ctl-border:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#9fd3ea;color:#fdf3d8;font:14px "Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#10161c;color:var(--ink);font:13px/1.35 -apple-system,"Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
-.sign{position:fixed;background:#3f2f1e;border:2px solid #c89b52;border-radius:6px;padding:8px 12px}
-#hud{top:calc(10px + env(safe-area-inset-top,0px));left:10px;max-width:52vw}
-#near{font-size:18px;font-weight:700}
-#map{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:120px;height:180px;background:#2f86a6;border:2px solid #c89b52;border-radius:6px}
-#cmp{position:fixed;top:calc(198px + env(safe-area-inset-top,0px));right:32px;width:76px;text-align:center;pointer-events:none;z-index:9998;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}#cmp svg{display:block;width:76px;height:76px}#cmpDeg{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:8px;background:rgba(20,16,8,.72);border:1px solid #c29a35;color:#f0d27a;font:700 11px "Share Tech Mono",monospace;letter-spacing:.06em}
-button{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;border:2px solid #c89b52;background:#3f2f1ecc;color:#fdf3d8;font:700 14px inherit;touch-action:none}
-button:active{background:#a8481f}
-#l{left:12px}#r{left:90px}#b{right:96px}#g{right:12px;width:76px;height:76px}
-#msg{left:50%;top:42%;transform:translate(-50%,-50%);width:min(88vw,380px);text-align:center;line-height:1.45}
-#bar{position:fixed;left:10px;top:calc(76px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}#bar select,#bar button{position:static;width:140px;height:36px;border-radius:6px;border:2px solid #c89b52;background:#3f2f1e;color:#fdf3d8;font:700 13px sans-serif}
-#godbar,#dronebar{display:flex;flex-direction:column;gap:6px}[hidden]{display:none!important}
-#msg:not([hidden]){animation:pop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{scale:.7;opacity:0}}
-button{transition:scale .18s cubic-bezier(.2,1.8,.4,1)}button:active{scale:.9;transition-duration:.05s}
-@media (prefers-reduced-motion:reduce){#msg:not([hidden]){animation:none}button{transition:none}button:active{scale:1}}
-@media (max-height:500px){#bar{gap:4px}#godbar{gap:4px}#bar select,#bar button{height:30px}}body:has(#godbar:not([hidden])) #msg{top:72%}
+.sign{position:fixed;background:var(--panel);border:1px solid var(--panel-border);border-radius:10px;padding:10px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#hud{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:218px;max-width:52vw;z-index:9997}
+#near{font-size:13px;font-weight:600;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info{margin-top:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#map{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:120px;height:180px;background:#16202a;border:1px solid var(--panel-border);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:9997}
+#cmp{position:fixed;top:calc(198px + env(safe-area-inset-top,0px));right:38px;width:64px;text-align:center;pointer-events:none;z-index:9998;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35))}#cmp svg{display:block;width:64px;height:64px}#cmpDeg{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--panel-border);color:#bfe3d2;font:600 11px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(16,20,24,.72);color:var(--ink);font:600 12px/1.2 inherit;letter-spacing:.04em;touch-action:none;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:background .15s,transform .12s}
+button:active{background:rgba(255,255,255,.16);transform:scale(.94)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#l{left:12px}#r{left:86px}#b{right:90px}#g{right:12px;width:70px;height:70px;background:rgba(46,143,110,.88);border-color:rgba(255,255,255,.28)}
+#g:active{background:#35a37e}#b:active{background:rgba(184,74,58,.85)}
+#msg{left:50%;top:42%;transform:translate(-50%,-50%);width:min(88vw,380px);padding:14px 16px;text-align:center;font-size:13px;line-height:1.5;z-index:9999}
+#bar{position:fixed;left:10px;top:calc(72px + env(safe-area-inset-top,0px));z-index:9997;width:218px;max-height:calc(100dvh - 168px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;background:var(--panel);border:1px solid var(--panel-border);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#bar::before{content:"KDLP \00B7 CONTROLS";margin:0 0 2px;font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--muted)}
+#bar::-webkit-scrollbar{width:6px}#bar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
+#bar select,#bar button{position:static;width:100%;height:32px;min-height:32px;border-radius:7px;border:1px solid var(--ctl-border);background:var(--ctl);color:var(--ink);font:600 12px inherit;padding:0 8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#bar select{cursor:pointer}#bar select option{background:#161d24;color:var(--ink)}
+#bar button:active{background:rgba(255,255,255,.16);transform:none}
+#bar button[aria-pressed="true"]{background:var(--accent);border-color:rgba(255,255,255,.28);color:#fff}
+@media (hover:hover){#bar button:hover,#bar select:hover{background:rgba(255,255,255,.13)}#bar button[aria-pressed="true"]:hover{background:#35a37e}button#l:hover,button#r:hover,button#b:hover{background:rgba(32,42,52,.82)}button#g:hover{background:#35a37e}}
+#godbar,#dronebar{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}[hidden]{display:none!important}
+#dHud{position:static;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#bfe3d2;font:600 11px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;text-align:center}
+#msg:not([hidden]){animation:fadein .25s ease-out}@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#msg:not([hidden]){animation:none}button{transition:none}button:active{transform:none}}
+@media (max-height:500px){#bar{gap:4px;max-height:calc(100dvh - 96px)}#godbar,#dronebar{gap:4px}#bar select,#bar button{height:30px;min-height:30px}}body:has(#godbar:not([hidden])) #msg{top:72%}
 </style>
 
 </head>
 <body>
 <div id="hud" class="sign"><div id="near">Visitor Center</div><div id="info"></div></div>
 <canvas id="map" width="240" height="360" aria-label="Ranch map"></canvas>
-<div id="cmp" role="img" aria-label="Compass heading"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="cmpBrass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e4ad"/><stop offset=".45" stop-color="#d0a83a"/><stop offset=".8" stop-color="#9a7620"/><stop offset="1" stop-color="#6a4f02"/></radialGradient><radialGradient id="cmpParch" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#efdfb1"/><stop offset=".72" stop-color="#e0c98f"/><stop offset="1" stop-color="#a98a48"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#cmpBrass)"/><circle cx="50" cy="50" r="41" fill="url(#cmpParch)" stroke="#6a4f02" stroke-width="1.5"/><g id="cmpRose"><polygon points="50,12 55,45 88,50 55,55 50,88 45,55 12,50 45,45" fill="#7a5a17" opacity=".85"/><polygon points="50,20 53,47 80,50 53,53 50,80 47,53 20,50 47,47" fill="#3a2a10"/><g font-family="Georgia,serif" font-weight="700" font-size="13" fill="#3a2a10" text-anchor="middle"><text x="50" y="25">N</text><text x="78" y="55">E</text><text x="50" y="84">S</text><text x="22" y="55">W</text></g></g><polygon points="50,3 45,13 55,13" fill="#a8481f" stroke="#f6e4ad" stroke-width="1"/><circle cx="50" cy="50" r="5" fill="url(#cmpBrass)" stroke="#6a4f02"/></svg><span id="cmpDeg">000° N</span></div>
+<div id="cmp" role="img" aria-label="Compass heading"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="cmpFace" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#2a343e"/><stop offset=".55" stop-color="#1a222a"/><stop offset="1" stop-color="#10161c"/></radialGradient><radialGradient id="cmpDial" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#232e38"/><stop offset=".72" stop-color="#1a232c"/><stop offset="1" stop-color="#141b22"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#cmpFace)"/><circle cx="50" cy="50" r="41" fill="url(#cmpDial)" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><g id="cmpRose"><polygon points="50,12 55,45 88,50 55,55 50,88 45,55 12,50 45,45" fill="#8fa3b5" opacity=".5"/><polygon points="50,20 53,47 80,50 53,53 50,80 47,53 20,50 47,47" fill="#e8edf2"/><g font-family="-apple-system,Segoe UI,system-ui,sans-serif" font-weight="600" font-size="12" fill="#c7d2dc" text-anchor="middle"><text x="50" y="25">N</text><text x="78" y="55">E</text><text x="50" y="84">S</text><text x="22" y="55">W</text></g></g><polygon points="50,3 45,13 55,13" fill="#2e8f6e" stroke="#e8edf2" stroke-width="1"/><circle cx="50" cy="50" r="5" fill="#2e8f6e" stroke="rgba(255,255,255,.35)"/></svg><span id="cmpDeg">000° N</span></div>
 <div id="msg" class="sign" role="status">Loading the ranch…</div>
-<div id="bar"><select id="tour" aria-label="Tour route"></select><button id="auto" aria-pressed="false">Auto tour: off</button><button id="mute" aria-pressed="false">Sound: on</button><button id="qual">Quality: High</button><button id="seedb" title="Shuffle vegetation seed (long-press or shift-click: reset to default seed 7)">🌱 Seed: 7</button><button id="god" aria-pressed="false">God mode: off</button><button id="drone" aria-pressed="false">🚁 Drone: off</button><div id="dronebar" hidden><button id="dUp">▲ Rise</button><button id="dDn">▼ Sink</button><button id="dHome">⌂ Return to truck</button><div id="dHud" class="sign" style="position:static;padding:6px 8px;font-size:12px">ALT —</div></div><div id="godbar" hidden><button id="top">Top view</button><button id="find">Find truck</button><button id="drop">Drive from here</button></div></div>
+<div id="bar"><select id="tour" aria-label="Tour route"></select><button id="auto" aria-pressed="false">Auto tour: off</button><button id="mute" aria-pressed="false">Sound: on</button><button id="qual">Quality: High</button><button id="seedb" title="Shuffle vegetation seed (long-press or shift-click: reset to default seed 7)">🌱 Seed: 7</button><button id="god" aria-pressed="false">God mode: off</button><button id="drone" aria-pressed="false">🚁 Drone: off</button><div id="dronebar" hidden><button id="dUp">▲ Rise</button><button id="dDn">▼ Sink</button><button id="dHome">⌂ Return to truck</button><div id="dHud">ALT —</div></div><div id="godbar" hidden><button id="top">Top view</button><button id="find">Find truck</button><button id="drop">Drive from here</button></div></div>
 <button id="l" aria-label="Steer left">Left</button><button id="r" aria-label="Steer right">Right</button>
 <button id="b">Brake</button><button id="g">Gas</button>
 <script src="assets/three.min.js"></script>
@@ -1492,7 +1503,7 @@ addEventListener("pointermove",e=>{if(!zip.on||!zipDrag)return;zipYaw-=(e.client
 addEventListener("pointerup",()=>zipDrag=null);
 ren.domElement.addEventListener("dblclick",()=>{zipYaw=0;zipPitch=0});
 const zb=document.createElement("button");zb.textContent="🪂 Zipline";$("bar").append(zb);
-const zh=document.createElement("div");zh.style.cssText="position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:10px;z-index:9999;background:rgba(20,30,25,.65);color:#fff;padding:8px 12px;border-radius:10px;font:600 15px system-ui;display:none";document.body.append(zh);
+const zh=document.createElement("div");zh.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;background:rgba(16,20,24,.88);color:#e8edf2;border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:10px;font:600 13px/1.35 -apple-system,system-ui,sans-serif;letter-spacing:.02em;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:none";document.body.append(zh);
 function zipStart(){zip.on=true;zip.seg=0;zip.t=0;zipYaw=0;zipPitch=0;rider.visible=true;car.visible=false;zh.style.display="block";zb.textContent="🪂 Exit zipline";say("Harness on — zipline! Drag to look around 360°.")}
 function zipEnd(msg){zip.on=false;rider.visible=false;car.visible=true;zh.style.display="none";zb.textContent="🪂 Zipline";const e=ZP[Math.min(zip.seg+1,ZP.length-1)];x=e[0];z=e[2];dir=Math.atan2(ZP[ZP.length-1][0]-ZP[0][0],ZP[ZP.length-1][2]-ZP[0][2]);v=0;if(msg)say(msg)}
 zb.onclick=()=>zip.on?zipEnd("Back on the truck."):zipStart();
@@ -2150,8 +2161,8 @@ function ride(dt,t){
 sel.onchange=()=>{kind=rideFor(sel.value);RIDE=RIDES[kind];sel.blur();
  if(auto)setAuto(true);else{v=0;if(kind=="boat"){const p=tours[sel.value];[x,z]=p[0];dir=Math.atan2(p[1][0]-x,p[1][1]-z);sy=0;cam.position.set(x-Math.sin(dir)*58,24,z-Math.cos(dir)*58)}}
  say(kind=="horse"?"Saddle up.":kind=="boat"?"Aboard the catamaran at Secret Island. Gas/Brake sail, Left/Right steer — or Auto tour for the full Ocean Voyage.":"Ride: "+sel.value)};
-const cmpRose=$("cmpRose"),cmpDeg=$("cmpDeg");let cmpLast=-1;window.__cmpFx=()=>{const a=drone?dyaw:god?gyaw:dir;const deg=Math.round((Math.atan2(Math.sin(a),-Math.cos(a))*180/Math.PI+360)%360)%360;if(deg===cmpLast)return;cmpLast=deg;cmpRose.setAttribute("transform","rotate("+(-deg)+" 50 50)");cmpDeg.textContent=String(deg).padStart(3,"0")+"° "+["N","NE","E","SE","S","SW","W","NW"][Math.round(deg/45)%8]}; // Not North brass compass: rose turns so N stays true, lubber mark = heading (truck/boat/zipline dir, drone dyaw, god gyaw)
-const oh=document.createElement("div");oh.style.cssText="position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:10px;z-index:9999;background:rgba(20,30,25,.65);color:#fff;padding:8px 12px;border-radius:10px;font:600 15px system-ui;display:none";document.body.append(oh);
+const cmpRose=$("cmpRose"),cmpDeg=$("cmpDeg");let cmpLast=-1;window.__cmpFx=()=>{const a=drone?dyaw:god?gyaw:dir;const deg=Math.round((Math.atan2(Math.sin(a),-Math.cos(a))*180/Math.PI+360)%360)%360;if(deg===cmpLast)return;cmpLast=deg;cmpRose.setAttribute("transform","rotate("+(-deg)+" 50 50)");cmpDeg.textContent=String(deg).padStart(3,"0")+"° "+["N","NE","E","SE","S","SW","W","NW"][Math.round(deg/45)%8]}; // Professional dark compass: rose turns so N stays true, lubber mark = heading (truck/boat/zipline dir, drone dyaw, god gyaw)
+const oh=document.createElement("div");oh.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;background:rgba(16,20,24,.88);color:#e8edf2;border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:10px;font:600 13px/1.35 -apple-system,system-ui,sans-serif;letter-spacing:.02em;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:none";document.body.append(oh);
 const ob=document.createElement("button");ob.textContent="⛵ Ocean Voyage";$("bar").append(ob);
 function oceanExit(){setAuto(false);sel.value="Movie Sites & Ranch";kind=rideFor(sel.value);RIDE=RIDES[kind];x=540;z=1668;dir=Math.PI;v=0;sy=height(x,z);cam.position.set(x,sy+16,z+38);showRoute();say("Back ashore at Secret Island.")}
 ob.onclick=()=>{if(sel.value=="Ocean Voyage"&&kind=="boat")oceanExit();
@@ -2288,13 +2299,13 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
 })();
 // ---------- additions: auto-quality, narration, SiOV live sky, traffic, photo mode ----------
 const pxCss=document.createElement("style");pxCss.textContent=
-"#pxCall{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;max-width:min(92vw,560px);z-index:30;background:rgba(24,32,28,.88);color:#fdf3d8;border:1px solid #d8b25c;border-radius:12px;padding:10px 14px;font:15px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}"+
-"#pxCall b{color:#ffd23f;display:block;font-size:17px}"+
-"#pxLive{position:fixed;left:10px;top:64px;z-index:20;background:rgba(5,9,17,.72);color:#bfefff;border:1px solid rgba(0,240,255,.45);border-radius:8px;padding:4px 8px;font:12px 'Share Tech Mono',monospace}"+
-"#pxFps{position:fixed;right:10px;bottom:10px;z-index:20;background:rgba(5,9,17,.6);color:#9fe8ff;border-radius:8px;padding:3px 7px;font:11px monospace}"+
+"#pxCall{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;max-width:min(92vw,560px);z-index:30;background:rgba(16,20,24,.88);color:#e8edf2;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 16px;font:13px/1.5 -apple-system,\"Segoe UI\",system-ui,sans-serif;text-align:center;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35)}"+
+"#pxCall b{color:#e8edf2;display:block;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}"+
+"#pxLive{position:fixed;left:238px;top:calc(10px + env(safe-area-inset-top,0px));z-index:20;background:rgba(16,20,24,.88);color:#bfe3d2;border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:4px 8px;font:11px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);cursor:pointer}"+
+"#pxFps{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:20;background:rgba(16,20,24,.72);color:#8fa3b5;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:3px 7px;font:11px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}#pxFps:empty{display:none}"+
 "body.px-photo #hud,body.px-photo #bar,body.px-photo #map,body.px-photo #cmp,body.px-photo #msg,body.px-photo #l,body.px-photo #r,body.px-photo #b,body.px-photo #g,body.px-photo #pxLive,body.px-photo #pxFps,body.px-photo #pxCall{display:none!important}"+
 "#pxBar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:40;display:none;gap:10px}body.px-photo #pxBar{display:flex}"+
-"#pxBar button{font:600 16px system-ui;padding:12px 20px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff}"+
+"#pxBar button{position:static;width:auto;height:auto;font:600 13px -apple-system,\"Segoe UI\",system-ui,sans-serif;padding:10px 18px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(16,20,24,.88);color:#e8edf2;box-shadow:0 8px 28px rgba(0,0,0,.35)}#pxBar button:active{background:#2e8f6e}"+
 "#pxGrid{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;background:linear-gradient(to right,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px)),linear-gradient(to bottom,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px))}"+
 "body.px-photo #pxGrid{display:block}";
 document.head.append(pxCss);
@@ -2560,33 +2571,34 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
  zipFx(dt);window.__cmpFx();ferryFx(now/1000);gfx(dt,now/1000);plusFx(dt,now/1000);ren.render(scene,cam)});
 })();
 </script>
-<div id="attr" style="position:fixed;left:50%;transform:translateX(-50%);bottom:2px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap">Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
+<div id="attr" style="position:fixed;left:50%;transform:translateX(-50%);bottom:4px;font:10.5px -apple-system,system-ui,sans-serif;color:#8fa3b5;background:rgba(16,20,24,.55);border-radius:6px;padding:2px 8px;white-space:nowrap;backdrop-filter:blur(8px)">Map data © <a style="color:#c7d2dc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
 
 <script>window.__lowpoly=true;document.title="KDLP — Kualoa Drive Low Poly";</script>
 <style id="open-ui">
-#menuBtn{position:fixed;top:calc(56px + env(safe-area-inset-top,0px));left:10px;z-index:9999;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,25,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+#menuBtn{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:10px;z-index:9999;width:38px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(16,20,24,.88);color:#e8edf2;font-size:16px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
 @media (max-width:700px){
- #hud{max-width:60vw;padding:5px 9px}
- #near{display:inline;font-size:15px}
- #info{display:inline;font-size:11px;opacity:.85;margin-left:6px}
+ #hud{width:auto;max-width:62vw;padding:7px 10px}
+ #near{display:inline;font-size:13px}
+ #info{display:inline;font-size:10.5px;margin:0 0 0 6px}
  #map{width:84px;height:126px}
  #cmp{top:calc(144px + env(safe-area-inset-top,0px));right:26px;width:52px}
  #cmp svg{width:52px;height:52px}
- #cmpDeg{font-size:9px;padding:0 5px}
- #pxLive{top:calc(104px + env(safe-area-inset-top,0px));left:10px;max-width:46vw;font-size:10px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cmpDeg{font-size:9.5px;padding:1px 6px}
+ #pxLive{top:calc(106px + env(safe-area-inset-top,0px));left:10px;max-width:52vw;font-size:10px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #pxLive.open{white-space:normal;max-width:72vw}
- #pxFps{left:12px;right:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:10px;padding:2px 6px}
+ #pxFps{left:12px;right:auto;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:10px;padding:2px 6px}
  body:not(.ui-open) #bar{display:none!important}
- body.ui-open #bar{left:8px;right:8px;top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:44vh;overflow:auto;background:rgba(24,20,14,.88);border:1px solid #c89b52;border-radius:12px;padding:8px;z-index:9998}
+ body.ui-open #bar{left:8px;right:8px;width:auto;top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:46dvh;overflow-y:auto;padding:10px 12px 12px;z-index:9998}
+ #bar::before{grid-column:1/-1}
  #bar select,#bar button{width:auto;height:40px;min-height:40px;font-size:12px;padding:0 6px}
  #bar #tour{grid-column:1/-1}
  #godbar,#dronebar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
  #dronebar #dHud{grid-column:1/-1}
- button#l,button#r,button#b{width:56px;height:56px;font-size:12px;background:#3f2f1eb8}
- button#g{width:62px;height:62px;font-size:13px;background:#3f2f1eb8}
+ button#l,button#r,button#b{width:56px;height:56px;font-size:12px}
+ button#g{width:62px;height:62px;font-size:13px}
  #l{left:10px}#r{left:74px}#b{right:80px}#g{right:10px}
  #msg{width:min(84vw,340px);font-size:13px}
- #attr{font-size:9px!important;opacity:.85}
+ #attr{font-size:9px!important;opacity:.9}
 }
 @media (min-width:701px){#menuBtn{display:none}}
 </style>
