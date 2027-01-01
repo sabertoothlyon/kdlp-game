@@ -26,3 +26,8 @@ Wild boar (2026-12-29): the procedural puaʻa are replaced by Andy's rigged wild
 Phone UI compacted 2026-12-29: the option column collapses behind the ☰ button into a two-column bottom sheet that auto-closes when a mode is picked, the tour title is a one-line chip, live weather is a small tap-to-expand chip, minimap/compass and drive buttons are smaller — scene first. Horses stay procedural (the rigged Arabian swap was reverted the same day); `?horse` jumps straight into the Horseback tour.
 
 UI restyled 2026-12-31 to match the KDLP Gym professional design language: dark glass panels (`rgba(16,20,24,.88)`, blur, 1px light border, 10px radius), system sans with muted blue-grey labels and letter-spaced section headings, green `#2e8f6e` accent for active modes/Gas, dark compass and minimap frame, mono tabular chips for live sky/FPS/heading. Same controls and gameplay — truck, horse, drone, zipline, Ocean Voyage, tours with greyed non-selected routes, minimap/compass, drive buttons — with the phone menu still collapsed behind the ☰ button into a two-column bottom sheet, scene first.
+
+## Better-map pass (2026-12-31)
+- Terrain LOD: 72 chunks, 10 m near / 20 m mid / 40 m far (whole-map terrain ~51k tris vs ~810k).
+- True 5 m near-field patch (700 m around camera) from USGS 3DEP 1 m lidar, `assets/dem5.b64`.
+- See `MAP-DATA.md` for validation, spike cleanup, and why DSM/orthophoto were not used.

@@ -1873,6 +1873,69 @@ const terrHi=new THREE.MeshLambertMaterial({flatShading:true,vertexColors:true})
   "#include <fog_fragment>\n{float hk=smoothstep(600.,4200.,vFogDepth)*(1.-smoothstep(40.,260.,vWY))*uHaze;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hk);} // valley haze: low ground hazier with distance, ridges stay clearer, layers depth");
  };m.customProgramCacheKey=()=>"terrHaze"};hazePatch(terrHi);hazePatch(terrain.material)}
 terrain.receiveShadow=true;
+// ---- Terrain LOD chunks + 5 m near-field patch (USGS 3DEP 1 m lidar, HI_NOAAMauiOahu_2020_B20) ----
+// Base DEM is 10 m (621x655). Single-mesh terrain was ~810k tris; chunks render 10 m near,
+// 20 m mid, 40 m far. A 700 m patch rebuilt around the camera uses a true 5 m grid
+// (assets/dem5.b64, block-mean from the same 1 m tiles, validated vs 10 m: RMS 1.38 m),
+// blended to the base mesh at its edge. Boundary/pond/ocean rules and the Mokoli'i
+// teardrop warp are preserved: patch fades out over Mokoli'i, pond cells sink.
+;(()=>{const CH=78,group=new THREE.Group();group.name="terrChunks";scene.add(group);window.__terrChunks=group;
+const posA=tg.attributes.position,colA=tg.attributes.color,chunks=[];
+function chunkGeo(i0,j0,i1,j1,step){const ii=[],jj=[];for(let i=i0;i<i1;i+=step)ii.push(i);if(ii[ii.length-1]!==i1)ii.push(i1);
+ for(let j=j0;j<j1;j+=step)jj.push(j);if(jj[jj.length-1]!==j1)jj.push(j1);
+ const P=new Float32Array(ii.length*jj.length*3),C=new Float32Array(ii.length*jj.length*3),ix=[];let k=0;
+ for(const j of jj)for(const i of ii){const s=j*nx+i;P[k]=posA.getX(s);P[k+1]=posA.getY(s);P[k+2]=posA.getZ(s);
+  C[k]=colA.getX(s);C[k+1]=colA.getY(s);C[k+2]=colA.getZ(s);k+=3}
+ for(let j=0;j<jj.length-1;j++)for(let i=0;i<ii.length-1;i++){const a=j*ii.length+i,b=a+1,c=a+ii.length,d=c+1;ix.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(P,3));
+ g.setAttribute("color",new THREE.BufferAttribute(C,3));g.setIndex(ix);g.computeVertexNormals();return g}
+for(let j0=0;j0<nz-1;j0+=CH)for(let i0=0;i0<nx-1;i0+=CH){
+ const i1=Math.min(nx-1,i0+CH),j1=Math.min(nz-1,j0+CH);
+ const meshes=[1,2,4].map(st=>{const m=new THREE.Mesh(chunkGeo(i0,j0,i1,j1,st),terrain.material);
+  m.receiveShadow=true;m.visible=false;m.userData.terrChunk=true;group.add(m);return m});
+ chunks.push({cx:W+(i0+i1)/2*S,cz:N+(j0+j1)/2*S,meshes,cells:(i1-i0)*(j1-j0)})}
+terrain.visible=false; // original mesh kept for designer raycast (raycaster ignores visibility)
+// 5 m near patch
+const NX5=1241,NZ5=1309,PS=700,SEG=140;let H5=null,patch=null,patchCx=1e9,patchCz=1e9;
+const h5At=(x,z)=>{const fx=(x-W)/5,fz=(z-N)/5,i=Math.floor(fx),j=Math.floor(fz);
+ if(i<0||j<0||i>=NX5-1||j>=NZ5-1)return 0;const u=fx-i,v=fz-j,k=j*NX5+i;
+ return (H5[k]*(1-u)+H5[k+1]*u)*(1-v)+(H5[k+NX5]*(1-u)+H5[k+NX5+1]*u)*v};
+const baseY=(x,z)=>{const fx=(x-W)/S,fz=(z-N)/S,i=Math.max(0,Math.min(nx-2,Math.floor(fx))),j=Math.max(0,Math.min(nz-2,Math.floor(fz)));
+ const u=Math.max(0,Math.min(1,fx-i)),v=Math.max(0,Math.min(1,fz-j)),k=j*nx+i;
+ return (posA.getY(k)*(1-u)+posA.getY(k+1)*u)*(1-v)+(posA.getY(k+nx)*(1-u)+posA.getY(k+nx+1)*u)*v};
+function buildPatch(cx,cz){patchCx=cx;patchCz=cz;
+ if(!patch){const g=new THREE.PlaneGeometry(PS,PS,SEG,SEG).rotateX(-Math.PI/2);
+  g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3),3));
+  patch=new THREE.Mesh(g,terrain.material);patch.receiveShadow=true;patch.userData.terrChunk=true;
+  patch.frustumCulled=false;group.add(patch);window.__terrPatch=patch}
+ const p=patch.geometry.attributes.position,c=patch.geometry.attributes.color;
+ for(let n=0;n<p.count;n++){const lx=p.getX(n),lz=p.getZ(n),x=cx+lx,z=cz+lz,h=h5At(x,z),b=bmAt(x,z);
+  const mok=Math.hypot(((x-2050)*.8-(z-1250)*.6)/140,((x-2050)*.6+(z-1250)*.8)/100);
+  let y;if(b===2)y=-3;else if(b===1)y=Math.max(h,1.2);
+  else if(mok>1&&(h<12||(h<=20&&(x>700||z>1300))))y=-3;
+  else{const gx=(x-W)/S,gz=(z-N)/S;y=h*Math.min(1,Math.max(0,Math.min(gx,nx-1-gx,gz,nz-1-gz)/24))}
+  let t=Math.max(0,Math.min(1,(PS/2-Math.max(Math.abs(lx),Math.abs(lz)))/70));t=t*t*(3-2*t);
+  if(mok<1.25)t*=Math.max(0,(mok-1)/.25); // keep Andy's Mokoli'i teardrop from base mesh
+  p.setXYZ(n,x,baseY(x,z)*(1-t)+(y+.18)*t,z);
+  const ci=Math.max(0,Math.min(nx-1,Math.round((x-W)/S))),cj=Math.max(0,Math.min(nz-1,Math.round((z-N)/S))),s=cj*nx+ci;
+  c.setXYZ(n,colA.getX(s),colA.getY(s),colA.getZ(s))}
+ p.needsUpdate=true;c.needsUpdate=true;patch.geometry.computeVertexNormals();window.__dem5PatchAt=[cx,cz]}
+fetch("assets/dem5.b64").then(r=>r.text()).then(async t=>{
+ const PH=new Uint8Array(await unz(t.trim())),n=PH.length/2;H5=new Int16Array(n);
+ for(let i=0;i<n;i++){H5[i]=PH[i]|PH[n+i]<<8;if(i%NX5)H5[i]+=H5[i-1]}
+ window.__dem5=true}).catch(e=>{window.__dem5=false;console.warn("dem5 load",e)});
+function updLod(){const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y;let tris=0;
+ for(const ch of chunks){const d=Math.hypot(ch.cx-cx,ch.cz-cz);
+  let lvl=d<1100?0:d<2500?1:2;if(cy>1700)lvl=2;else if(cy>850)lvl=Math.max(lvl,1);
+  ch.meshes.forEach((m,i)=>{m.visible=i===lvl;if(m.material!==terrain.material)m.material=terrain.material});
+  tris+=ch.cells*2/(1<<lvl*2)}
+ if(patch&&patch.material!==terrain.material)patch.material=terrain.material;
+ if(H5&&cy<900){const sx=Math.round(cx/100)*100,sz=Math.round(cz/100)*100;
+  if(Math.abs(sx-patchCx)>100||Math.abs(sz-patchCz)>100)buildPatch(sx,sz);
+  if(patch)patch.visible=true;tris+=SEG*SEG*2}else if(patch)patch.visible=false;
+ window.__terrLod={chunks:chunks.length,terrainTris:Math.round(tris)}}
+updLod();setInterval(updLod,250);window.__terrLodReady=true})();
+
 function worldUV(g,div){const p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[i*2]=p.getX(i)/div;u[i*2+1]=p.getZ(i)/div}g.setAttribute("uv",new THREE.BufferAttribute(u,2))}
 for(const[m,c]of roadM){worldUV(m.geometry,14);const col=m.material.color,sf=c?dirt:stone;m.material=new THREE.MeshLambertMaterial({flatShading:true,color:col,side:THREE.DoubleSide,vertexColors:true,transparent:true,depthWrite:false});m.receiveShadow=true;m.renderOrder=2}
 
