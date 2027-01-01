@@ -2373,7 +2373,6 @@ const pxCss=document.createElement("style");pxCss.textContent=
 "body.px-photo #pxGrid{display:block}";
 document.head.append(pxCss);
 const pxCall=document.createElement("div");pxCall.id="pxCall";pxCall.hidden=true;document.body.append(pxCall);
-const pxLive=document.createElement("div");pxLive.id="pxLive";pxLive.textContent="SiOV live sky…";document.body.append(pxLive);
 const pxFps=document.createElement("div");pxFps.id="pxFps";document.body.append(pxFps);
 const pxGrid=document.createElement("div");pxGrid.id="pxGrid";document.body.append(pxGrid);
 const pxBar=document.createElement("div");pxBar.id="pxBar";
@@ -2413,25 +2412,11 @@ function pxNarrate(s){const hit=PX_NOTES.find(([k])=>s.n.includes(k));
  if(pxVoice&&window.speechSynthesis){speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(s.n+". "+text);u.rate=.98;speechSynthesis.speak(u)}}
 
-// --- 3) SiOV live time + weather (Open-Meteo, same source as SiOV) ---
-todSel.add(new Option("Time: Live (SiOV)","live"));wxSel.add(new Option("Weather: Live (SiOV)","live"));
-todSel.value="live";wxSel.value="live";
-function pxHonoluluHour(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Pacific/Honolulu",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
- const h=+p.find(q=>q.type==="hour").value%24,m=+p.find(q=>q.type==="minute").value;return h+m/60}
-let pxLiveWx="clear",pxLiveTxt="";
-async function pxFetchWx(){try{
-  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=21.52&longitude=-157.84&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m&timezone=Pacific%2FHonolulu");
-  const c=(await r.json()).current,code=c.weather_code;
-  pxLiveWx=(c.precipitation>0||(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)?"shower":
-           (code===45||code===48||c.cloud_cover>=92)?"mist":"clear";
-  wxP.cloud=Math.max(0,Math.min(1,(c.cloud_cover||0)/100));wxP.wind=c.wind_speed_10m||14;wxP.precip=c.precipitation||0;
-  const hh=pxHonoluluHour(),h12=((Math.floor(hh)+11)%12)+1,mm=String(Math.floor(hh%1*60)).padStart(2,"0");
-  pxLiveTxt="SiOV live · "+Math.round(c.temperature_2m)+"°C · wind "+Math.round(c.wind_speed_10m)+" km/h · cloud "+Math.round(c.cloud_cover||0)+"% · "+pxLiveWx+" · "+h12+":"+mm+" HST";
- }catch(e){pxLiveTxt="SiOV live unavailable — manual sky"}}
-pxFetchWx();setInterval(pxFetchWx,600000);
-todSel.onchange=()=>{if(todSel.value==="live")clockH=pxHonoluluHour();
- else if(todSel.value!=="auto")clockH=TODH[todSel.value];todSel.blur()};
-wxSel.onchange=()=>{wx=wxSel.value==="live"?pxLiveWx:wxSel.value;if(wxSel.value!=="live")Object.assign(wxP,wx==="shower"?{cloud:.78,wind:28,precip:2}:wx==="mist"?{cloud:.96,wind:6,precip:.1}:{cloud:.15,wind:13,precip:0});wxSel.blur()};
+// --- 3) fixed daylight (live time/weather sync removed 2026-12-31) ---
+todSel.value="day";wxSel.value="clear";clockH=11.5;wx="clear";
+Object.assign(wxP,{cloud:.15,wind:13,precip:0});
+todSel.onchange=()=>{if(todSel.value!=="auto")clockH=TODH[todSel.value];todSel.blur()};
+wxSel.onchange=()=>{wx=wxSel.value;Object.assign(wxP,wx==="shower"?{cloud:.78,wind:28,precip:2}:wx==="mist"?{cloud:.96,wind:6,precip:.1}:{cloud:.15,wind:13,precip:0});wxSel.blur()};
 
 // --- 4) moving horses + UTVs on the tour routes ---
 function pxRoute(name){const p=tours[name];if(!p)return null;const seg=[];let total=0;
@@ -2561,10 +2546,6 @@ function plusFx(dt,t){
    else if(fps>57&&pxTier>(Q1.high?0:2)){if(++pxGood>=2){pxTier--;pxGood=0}}
    else pxGood=0;pxApplyTier()}
   pxFps.textContent=Math.round(fps)+" fps · Auto Q"+(pxTier+1)}
- // live sky
- if(todSel.value==="live")clockH=pxHonoluluHour();
- if(wxSel.value==="live")wx=pxLiveWx;
- if(pxLiveTxt&&pxLive.textContent!==pxLiveTxt)pxLive.textContent=pxLiveTxt;
  // narration on approach (once per stop per 2 min)
  if(pxCallT>0&&(pxCallT-=dt)<=0)pxCall.hidden=true;
  for(const s of stops){const d=Math.hypot(x-s.p[0],z-s.p[1]);
