@@ -804,6 +804,7 @@ window.__signClear=SIGN_CLEAR.length;
   for(let i=-5;i<=5;i++){const lx=px+Math.cos(ry)*i*13,lz=pz-Math.sin(ry)*i*13;
    box(1.1,.35,52,"#f5efdc",lx,lz,ry,4.25)}}
  // picnic tables scattered on the lawn
+ let ps=777;const prnd=()=>(ps=ps*16807%2147483647)/2147483647;
  for(let i=0;i<16;i++){const x=1210+prnd()*300,z=980+prnd()*520;
   if(!inBnd(x,z)||signClear(x,z))continue;const ry=prnd()*3;
   box(11,.9,4.6,"#a9743f",x,z,ry,6.1);box(11,.7,1.7,"#96683a",x-Math.sin(ry)*4.4,z-Math.cos(ry)*4.4,ry,5.2);
