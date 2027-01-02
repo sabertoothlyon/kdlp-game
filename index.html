@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 <canvas id="map" width="240" height="360" aria-label="Ranch map"></canvas>
 <div id="cmp" role="img" aria-label="Compass heading"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="cmpFace" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#2a343e"/><stop offset=".55" stop-color="#1a222a"/><stop offset="1" stop-color="#10161c"/></radialGradient><radialGradient id="cmpDial" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#232e38"/><stop offset=".72" stop-color="#1a232c"/><stop offset="1" stop-color="#141b22"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#cmpFace)"/><circle cx="50" cy="50" r="41" fill="url(#cmpDial)" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><g id="cmpRose"><polygon points="50,12 55,45 88,50 55,55 50,88 45,55 12,50 45,45" fill="#8fa3b5" opacity=".5"/><polygon points="50,20 53,47 80,50 53,53 50,80 47,53 20,50 47,47" fill="#e8edf2"/><g font-family="-apple-system,Segoe UI,system-ui,sans-serif" font-weight="600" font-size="12" fill="#c7d2dc" text-anchor="middle"><text x="50" y="25">N</text><text x="78" y="55">E</text><text x="50" y="84">S</text><text x="22" y="55">W</text></g></g><polygon points="50,3 45,13 55,13" fill="#2e8f6e" stroke="#e8edf2" stroke-width="1"/><circle cx="50" cy="50" r="5" fill="#2e8f6e" stroke="rgba(255,255,255,.35)"/></svg><span id="cmpDeg">000° N</span></div>
 <div id="msg" class="sign" role="status">Loading the ranch…</div>
-<div id="bar"><select id="tour" aria-label="Tour route"></select><button id="auto" aria-pressed="false">Auto tour: off</button><button id="mute" aria-pressed="false">Sound: on</button><button id="qual">Quality: High</button><button id="seedb" title="Shuffle vegetation seed (long-press or shift-click: reset to default seed 7)">🌱 Seed: 7</button><button id="god" aria-pressed="false">God mode: off</button><button id="drone" aria-pressed="false">🚁 Drone: off</button><div id="dronebar" hidden><button id="dUp">▲ Rise</button><button id="dDn">▼ Sink</button><button id="dHome">⌂ Return to truck</button><div id="dHud">ALT —</div></div><div id="godbar" hidden><button id="top">Top view</button><button id="find">Find truck</button><button id="drop">Drive from here</button></div></div>
+<div id="bar"><select id="tour" aria-label="Tour route"></select><button id="auto" aria-pressed="false">Auto tour: off</button><button id="mute" aria-pressed="false">Sound: on</button><button id="qual">Quality: High</button><button id="seedb" title="Shuffle vegetation seed (long-press or shift-click: reset to default seed 7)">🌱 Seed: 7</button><button id="signsBtn" aria-pressed="true">Signs: on</button><button id="labelsBtn" aria-pressed="true">Labels: on</button><button id="god" aria-pressed="false">God mode: off</button><button id="drone" aria-pressed="false">🚁 Drone: off</button><div id="dronebar" hidden><button id="dUp">▲ Rise</button><button id="dDn">▼ Sink</button><button id="dHome">⌂ Return to truck</button><div id="dHud">ALT —</div></div><div id="godbar" hidden><button id="top">Top view</button><button id="find">Find truck</button><button id="drop">Drive from here</button></div></div>
 <button id="l" aria-label="Steer left">Left</button><button id="r" aria-label="Steer right">Right</button>
 <button id="b">Brake</button><button id="g">Gas</button>
 <script src="assets/three.min.js"></script>
@@ -788,7 +788,7 @@ const SIGN_CLEAR=(()=>{const out=[],VIS2=[1262,-98];
  out.push([1188,-1580,36],[1262,300,36]);return out})();
 const signClear=(x,z)=>SIGN_CLEAR.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
 window.__signClear=SIGN_CLEAR.length;
-// ---- Kualoa Regional Park (right/east side): lawn, sand point, parking, picnic, Lifeguard Tower 19 ----
+// ---- Kualoa Regional Park (right/east side): lawn, sand point, parking, picnic, picnic tables ----
 {const flat=(pts,c,y=3.28)=>{const sh=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)));
    const m=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2),
     new THREE.MeshLambertMaterial({color:c,flatShading:true,side:THREE.DoubleSide}));
@@ -803,29 +803,12 @@ window.__signClear=SIGN_CLEAR.length;
   const lot=box(150,1.1,64,"#8d8578",px,pz,ry,3.55);
   for(let i=-5;i<=5;i++){const lx=px+Math.cos(ry)*i*13,lz=pz-Math.sin(ry)*i*13;
    box(1.1,.35,52,"#f5efdc",lx,lz,ry,4.25)}}
- // picnic pavilions + tables scattered on the lawn
- let ps=777;const prnd=()=>(ps=ps*16807%2147483647)/2147483647;
- for(const[px,pz]of[[1290,1160],[1410,1360]]){
-  for(const[dx,dz]of[[-16,-11],[16,-11],[-16,11],[16,11]])box(1.6,11,1.6,"#6b4a2c",px+dx,pz+dz,0,8.6);
-  const roof=mesh(new THREE.ConeGeometry(30,9,4),"#8a5a34",px,15.5,pz);roof.rotation.y=Math.PI/4;roof.scale.z=.72;}
+ // picnic tables scattered on the lawn
  for(let i=0;i<16;i++){const x=1210+prnd()*300,z=980+prnd()*520;
   if(!inBnd(x,z)||signClear(x,z))continue;const ry=prnd()*3;
   box(11,.9,4.6,"#a9743f",x,z,ry,6.1);box(11,.7,1.7,"#96683a",x-Math.sin(ry)*4.4,z-Math.cos(ry)*4.4,ry,5.2);
   box(11,.7,1.7,"#96683a",x+Math.sin(ry)*4.4,z+Math.cos(ry)*4.4,ry,5.2);}
- // Lifeguard Tower 19 on the point: yellow cabin on legs, ramp, number sign
- {const tx=1495,tz=1405,ry=-.7;
-  for(const[dx,dz]of[[-7,-6],[7,-6],[-7,6],[7,6]]){
-   const leg=box(1.7,17,1.7,"#e8e2d2",tx+dx,tz+dz,ry,11.5);leg.rotation.z=dx>0?.1:-.1;}
-  box(19,9,16,"#f2c230",tx,tz,ry,24);                       // cabin
-  box(17,4.5,1,"#274b5c",tx+Math.sin(ry)*8.2,tz+Math.cos(ry)*8.2,ry,25.5); // window band
-  const roof=mesh(new THREE.ConeGeometry(17,6,4),"#d8542e",tx,31.5,tz);roof.rotation.y=ry+Math.PI/4;roof.scale.z=.85;
-  const ramp=box(7,.8,36,"#cbb489",tx-Math.sin(ry)*22,tz-Math.cos(ry)*22,ry,11);ramp.rotation.x=.42;
-  const cv3=document.createElement("canvas");cv3.width=cv3.height=128;const g3=cv3.getContext("2d");
-  g3.fillStyle="#f2c230";g3.fillRect(0,0,128,128);g3.fillStyle="#1d2b33";g3.font="bold 72px Arial";g3.textAlign="center";g3.fillText("19",64,92);
-  const st=new THREE.CanvasTexture(cv3);st.colorSpace=THREE.SRGBColorSpace;
-  const sb=new THREE.Mesh(new THREE.BoxGeometry(9,9,.6),new THREE.MeshLambertMaterial({map:st}));
-  sb.position.set(tx+Math.sin(ry)*8.6,20,tz+Math.cos(ry)*8.6);sb.rotation.y=ry;scene.add(sb);}
- window.__kdlpPark={tower:[1495,1405]};}
+ window.__kdlpPark={};}
 
 // ---- Moli'i fishpond wall: hand-stacked stones + makaha (mākāhā sluice gate) ----
 {const wallPts=POND[1].slice(6,12),gate=[262,1606]; // west/Secret Island shore (left side), per Andy satellite
@@ -870,12 +853,6 @@ for(const[w,c,p]of roads){const v=[],ix=[];
  for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[e,d]=p[i],l=Math.hypot(e-a,d-b)||1,ox=-(d-b)/l*w/2,oz=(e-a)/l*w/2,n=Math.ceil(l/8);
   for(let k=0;k<n;k++){const mx=a+(e-a)*(k+.5)/n,mz=b+(d-b)*(k+.5)/n;if(!inBnd(mx,mz))continue;const o=v.length/3;for(const t of[k/n,(k+1)/n])for(const s of[1,-1]){const x=a+(e-a)*t+ox*s,z=b+(d-b)*t+oz*s;v.push(x,Math.max(0,height(x,z))+.9,z)}ix.push(o,o+1,o+2,o+1,o+3,o+2)}}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const ca=new Float32Array(v.length/3*4).fill(1);g.setAttribute("color",new THREE.BufferAttribute(ca,4));roadM.push([mesh(g,c?(w>10?"#b0683d":"#c08a55"):"#565a5e"),c])}
-for(const p of bld){if(!inBnd(p[0][0],p[0][1]))continue;
- if(SIGN_CLEAR.some(([sx,sz])=>{let inside=false,md=1e9;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length];
-   if((b>sz)!==(d>sz)&&sx<(c-a)*(sz-b)/(d-b)+a)inside=!inside;
-   const ex=c-a,ez=d-b,t=Math.max(0,Math.min(1,((sx-a)*ex+(sz-b)*ez)/(ex*ex+ez*ez||1)));md=Math.min(md,Math.hypot(sx-(a+ex*t),sz-(b+ez*t)))}
-  return inside||md<10}))continue; // never let a building clip a sign
- const sh=new THREE.Shape(p.map(([x,z])=>new THREE.Vector2(x,-z))),xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs),pal=["#e8dcc0","#d9b48a","#b5654a","#c9cfc4","#a9743f"],hsh=Math.abs(cx*7+cz*13|0);bldM.push(mesh(new THREE.ExtrudeGeometry(sh,{depth:7,bevelEnabled:false}).rotateX(-Math.PI/2),pal[hsh%5],0,Math.max(0,height(cx,cz)),0));const rf=mesh(new THREE.ConeGeometry(1,5,4),["#7a4a30","#5d6e5a","#8a5a34"][hsh%3],cx,Math.max(0,height(cx,cz))+9.5,cz);rf.rotation.y=Math.PI/4;rf.scale.set(w*.78,1,d*.78)}
 // ---------- plants ----------
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 // seed shuffle: vegetation grows from its own stream (vrnd). Default seed 7 aliases the original
@@ -1423,19 +1400,16 @@ function animals(t,fx,fz,range){animFrame++;
  else if(mode=="swim"){m.position.set(x+Math.cos(a)*r,-.6,z+Math.sin(a)*r);m.rotation.y=-a;const fl=Math.sin(t*2+.5*Math.sin(t*2))*.35;for(let i=0;i<wings.length;i++)wings[i].rotation.z=fl*wings[i].userData.side}
  else{const px=mode=="perch"?x:x+Math.sin(a)*r;m.position.set(px,Math.max(-.3,height(px,z))+(mode=="perch"?3:0),z);walker(w,t,a,px,moving,head)}}}
 // ---------- stops ----------
-function label(text){const c=document.createElement("canvas");c.width=512;c.height=80;const g=c.getContext("2d");g.fillStyle="#3f2f1ee6";g.fillRect(0,0,512,80);g.fillStyle="#fdf3d8";g.font="bold 40px Trebuchet MS,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,42,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(32,5,1);return s}
-const stops=D.stops.map(([n,x,z])=>{const y=Math.max(0,height(x,z)),ring=mesh(new THREE.TorusGeometry(11,.9,6,24),"#ffd23f",x,y+4,z);ring.rotation.x=Math.PI/2;const l=label(n);l.position.set(x,y+22,z);scene.add(l);return{n,p:[x,z],ring,label:l,got:false}});
+function label(text){const c=document.createElement("canvas");c.width=512;c.height=80;const g=c.getContext("2d");g.fillStyle="#3f2f1ee6";g.fillRect(0,0,512,80);g.fillStyle="#fdf3d8";g.font="bold 40px Trebuchet MS,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,42,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(32,5,1);(window.__labelReg??=[]).push(s);return s}
+const stops=D.stops.filter(([n])=>n!=="Zipline").map(([n,x,z])=>{const y=Math.max(0,height(x,z)),ring=mesh(new THREE.TorusGeometry(11,.9,6,24),"#ffd23f",x,y+4,z);ring.rotation.x=Math.PI/2;const l=label(n);l.position.set(x,y+52.48,z) /* label +100ft */;scene.add(l);return{n,p:[x,z],ring,label:l,got:false}});
 
 {const B=(w,h,d,c,x,z,ry=0,dy=0)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c,x,Math.max(3,height(x,z))+h/2+dy,z);m.rotation.y=ry;return m};
-const LB=(t,x,z,y=26)=>{const l=label(t);l.position.set(x,Math.max(3,height(x,z))+y,z);l.scale.set(46,7.2,1);scene.add(l)};
-const fence=(cx,cz,w,d)=>{for(let i=0;i<=w/16;i++)for(const q of[-1,1])B(1.1,5,1.1,"#7a5a38",cx-w/2+i*16,cz+q*d/2);for(let i=0;i<=d/16;i++)for(const q of[-1,1])B(1.1,5,1.1,"#7a5a38",cx+q*w/2,cz-d/2+i*16);for(const q of[-1,1]){B(w,1,1,"#8a653c",cx,cz+q*d/2,0,3.2);B(1,1,d,"#8a653c",cx+q*w/2,cz,0,3.2)}};
-const barn=(x,z,ry,c="#9c4a32")=>{B(36,13,21,c,x,z,ry);const r=mesh(new THREE.ConeGeometry(25,10,4),"#6e4a2f",x,Math.max(3,height(x,z))+18,z);r.rotation.y=ry+Math.PI/4;r.scale.set(1,1,.62)};
+const LB=(t,x,z,y=26)=>{const l=label(t);l.position.set(x,Math.max(3,height(x,z))+y+30.48,z) /* label +100ft */;l.scale.set(46,7.2,1);scene.add(l)};
 LB("Visitor Center / Ranch House",1262,-98,36);
 for(let i=0;i<8;i++)B(9,.5,20,"#f5efdc",1195+i*13,-175,0,.4);
 for(let i=0;i<6;i++){B(7,3,11,["#c2542e","#3f6e8c","#5d8a44"][i%3],1205+i*15,-25,.2,1);B(7,.6,7,"#2e2a24",1205+i*15,-25,.2,4)}
-fence(1120,195,160,95);barn(1185,95,.15);LB("Horse Paddocks & Stables",1120,195,24);
+LB("Horse Paddocks & Stables",1120,195,24);
 for(const[tx,tz]of[[1080,180],[1160,215],[1350,500],[900,420]])B(12,2.4,4,"#7d94a0",tx,tz,.4);
-{const ch=mesh(new THREE.CylinderGeometry(4.5,6.5,34,8),"#8d8578",1338,20,-352);for(const[dx,dz,w,ry]of[[-14,0,26,.2],[12,8,20,1.2],[0,-14,24,0]])B(w,9,3,"#9a9184",1324+dx,-350+dz,ry)}
 for(const[w,c,pts]of roads){if(c)continue;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[e,d]=pts[i];if(Math.hypot(e-a,d-b)<26)continue;const mx=(a+e)/2,mz=(b+d)/2;if(!inBnd(mx,mz))continue;B(1.4,.35,11,"#ffd23f",mx,mz,Math.atan2(e-a,d-b),1.15)}}
 B(2,13,2,"#5a5a5a",1362,210);B(17,9,.7,"#1e6e46",1362,210,.5,13);LB("Kamehameha Hwy · Route 83",1362,210,34);
 LB("Secret Island",540,1668,26);
@@ -1444,7 +1418,6 @@ for(const[hx,hz]of[[455,1665],[600,1640]]){B(1.2,8,1.2,"#6b4a2c",hx-11,hz);B(1.2
 B(46,.6,26,"#ecd9a8",650,1690,.15,.3);B(1,9,1,"#5a5a5a",650,1678);B(1,9,1,"#5a5a5a",650,1702);
 {const net=mesh(new THREE.PlaneGeometry(24,6),"#ffffff",650,Math.max(3,height(650,1690))+6,1690);net.rotation.y=Math.PI/2;net.material.transparent=true;net.material.opacity=.45}
 for(let i=0;i<6;i++){const k=mesh(new THREE.ConeGeometry(2.2,15,6),["#e8542e","#f2c230","#2e8cb8"][i%3],415+i*9,Math.max(3,height(430,1675))+3,1675);k.rotation.z=Math.PI/2;k.rotation.y=.25}
-for(const[px,pz]of[[575,1715],[475,1710]]){for(const[dx,dz]of[[-13,-9],[13,-9],[-13,9],[13,9]])B(1.5,10,1.5,"#6b4a2c",px+dx,pz+dz);const r=mesh(new THREE.ConeGeometry(24,8,4),"#8a5a34",px,Math.max(3,height(px,pz))+14,pz);r.rotation.y=Math.PI/4;r.scale.z=.72}
 for(let i=0;i<5;i++)for(let j=0;j<4;j++){const fx=660+i*52,fz=1150+j*52;if(bmAt(fx,fz)==2)B(34,1.2,10,"#3a3f44",fx,fz,.25,-3.2)} // oyster cages in the east pond lobe
 LB("Oyster Cages",764,1228,20);
 {const cat=new THREE.Group();cat.position.set(540,0,1825);scene.add(cat);window.__cat=cat;
@@ -1459,7 +1432,7 @@ LB("Oyster Cages",764,1228,20);
  const jm=mesh(new THREE.ShapeGeometry(jib),"#ffffff",0,7,2,cat);jm.rotation.y=Math.PI/2;jm.scale.setScalar(.85);
  const wakeG=new THREE.BufferGeometry();wakeG.setAttribute("position",new THREE.Float32BufferAttribute([0,.4,-14,-13,.4,-58,13,.4,-58],3));wakeG.computeVertexNormals();
  const wake=mesh(wakeG,"#ffffff",0,0,0,cat);wake.material.transparent=true;wake.material.opacity=0;window.__catWake=wake;
- const cl=label("Ocean Voyage Catamaran");cl.position.set(0,46,0);cl.scale.set(46,7.2,1);cat.add(cl);window.__catLabel=cl} // Ocean Voyage vehicle: parked Secret Island ocean side, driven on the Ocean Voyage tour
+ const cl=label("Ocean Voyage Catamaran");cl.position.set(0,76.48,0);cl.scale.set(46,7.2,1);cat.add(cl);window.__catLabel=cl} // Ocean Voyage vehicle: parked Secret Island ocean side, driven on the Ocean Voyage tour
 // smaller double-hull pond ferry (no mast), back and forth across Moli'i Pond
 const ferry=new THREE.Group();scene.add(ferry);
 for(const s of[-1,1]){const hull=mesh(new THREE.ConeGeometry(2,20,6),"#f5efdc",s*6,1.6,0,ferry);hull.rotation.x=Math.PI/2}
@@ -1467,7 +1440,7 @@ mesh(new THREE.BoxGeometry(14,1,16),"#d9c9a8",0,2.8,0,ferry);
 for(const bz of[-4,4])mesh(new THREE.BoxGeometry(10,.8,2),"#8a653c",0,3.7,bz,ferry);
 for(const[px,pz]of[[-6,-7],[6,-7],[-6,7],[6,7]])mesh(new THREE.BoxGeometry(.5,5,.5),"#6b4a2c",px,5.8,pz,ferry);
 mesh(new THREE.BoxGeometry(13,.6,15),"#2e8cb8",0,8.6,0,ferry);
-{const fl=label("Pond Ferry");fl.position.set(0,14,0);fl.scale.set(28,4.4,1);ferry.add(fl)}
+{const fl=label("Pond Ferry");fl.position.set(0,44.48,0);fl.scale.set(28,4.4,1);ferry.add(fl)}
 window.ferryFx=t=>{const A=[430,1225],Bp=[495,1580],dx=Bp[0]-A[0],dz=Bp[1]-A[1],u=(Math.sin(t*.045)+1)/2,e=u*u*(3-2*u);
  ferry.position.set(A[0]+dx*e,Math.sin(t*1.3)*.25,A[1]+dz*e);
  const turn=Math.tanh(Math.cos(t*.045)*2.5),side=1-turn*turn; // smooth turn at each dock
@@ -1478,46 +1451,12 @@ for(let i=0;i<4;i++)B(56,1,20,i%2?"#3f7a52":"#2f86a6",-353,1745+i*26,.15,.4);
 LB("Kalo Loʻi",-353,1774,22);
 LB("ʻApua Fishpond",1065,1095,24);LB("Kualoa Regional Park",1360,1180,30);
 LB("Mokoliʻi",2050,1250,30) // label on island east offshore of park point, per satellite 2026-12-30
-barn(1005,305,.4);barn(760,620,-.3,"#8a653c");fence(1350,520,230,150);fence(900,430,190,115);
+
 LB("Cattle Paddocks",1350,520,24);
 LB("Puʻu ʻŌhulehule",-2621,800,55);
-// Andy's red path: crossing zigzag across back of valley, past Upper Jurassic
-const ZP=[[-853,-209],[-1459,-271],[-1461,-700],[-652,-166],[-1249,-929],[-1087,-53]].map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
-for(const[x,y,z]of ZP){for(const[dx,dz]of[[-8,-8],[8,-8],[-8,8],[8,8]]){const leg=B(1.8,31,1.8,"#6b4a2c",x+dx,z+dz);leg.rotation.z=dx>0?.09:-.09}
- B(19,2,19,"#a9743f",x,z,0,30);const r=mesh(new THREE.ConeGeometry(17,7,4),"#7a4a30",x,y+9,z);r.rotation.y=Math.PI/4}
-const cablePt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*Math.min(28,Math.hypot(b[0]-a[0],b[2]-a[2])*.045),a[2]+(b[2]-a[2])*t];
-for(let i=1;i<ZP.length;i++){const pts=[];for(let k=0;k<=12;k++)pts.push(cablePt(ZP[i-1],ZP[i],k/12));mesh(tube(pts,.22,0x333333,12),"#333333");
- const[a,b]=[ZP[i-1],ZP[i]],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),ox=-dz/l*20,oz=dx/l*20;
- for(let k=0;k<=16;k++){const t=k/16,[px,py,pz]=cablePt(a,b,t);B(7,.7,3.4,"#b08a55",px+ox,pz+oz,Math.atan2(dx,dz),py-Math.max(3,height(px+ox,pz+oz))-7)}
- for(const s of[-3.4,3.4]){const rp=[];for(let k=0;k<=10;k++){const[px,py,pz]=cablePt(a,b,k/10);rp.push([px+ox+dx/l*s,py-2.5,pz+oz+dz/l*s])}mesh(tube(rp,.14,0x8a653c,10),"#8a653c")}}
-LB("Zipline",ZP[0][0],ZP[0][2],48);
-const rider=new THREE.Group();rider.visible=false;scene.add(rider);
-{const rb=(w,h,d,c,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,rider);
- rb(3.4,1.6,5,"#3a3f44",0,0,0);for(const s of[-1,1])rb(.45,6,.45,"#c2542e",s*1.1,-3.4,0);
- rb(3,4.6,2.2,"#2e8cb8",0,-8.6,0);mesh(new THREE.SphereGeometry(1.7,8,6),"#d9a878",0,-5.2,0,rider);
- for(const s of[-1,1]){const leg=rb(1.1,5.5,1.1,"#3f4a5a",s*1,-12.5,2.2);leg.rotation.x=-.9;const arm=rb(.9,5,.9,"#d9a878",s*2.1,-6.4,0);arm.rotation.z=s*.5}
- rb(3.6,.7,3.4,"#6b4a2c",0,-11.2,.6)}
-const zip={on:false,seg:0,t:0,sp:0};let zipYaw=0,zipPitch=0,zipDrag=null;
-ren.domElement.addEventListener("pointerdown",e=>{if(zip.on)zipDrag=[e.clientX,e.clientY]});
-addEventListener("pointermove",e=>{if(!zip.on||!zipDrag)return;zipYaw-=(e.clientX-zipDrag[0])*.008;zipPitch=Math.max(-.9,Math.min(.9,zipPitch-(e.clientY-zipDrag[1])*.006));zipDrag=[e.clientX,e.clientY]});
-addEventListener("pointerup",()=>zipDrag=null);
-ren.domElement.addEventListener("dblclick",()=>{zipYaw=0;zipPitch=0});
-const zb=document.createElement("button");zb.textContent="🪂 Zipline";$("bar").append(zb);
-const zh=document.createElement("div");zh.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;background:rgba(16,20,24,.88);color:#e8edf2;border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:10px;font:600 13px/1.35 -apple-system,system-ui,sans-serif;letter-spacing:.02em;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:none";document.body.append(zh);
-function zipStart(){zip.on=true;zip.seg=0;zip.t=0;zipYaw=0;zipPitch=0;rider.visible=true;car.visible=false;zh.style.display="block";zb.textContent="🪂 Exit zipline";say("Harness on — zipline! Drag to look around 360°.")}
-function zipEnd(msg){zip.on=false;rider.visible=false;car.visible=true;zh.style.display="none";zb.textContent="🪂 Zipline";const e=ZP[Math.min(zip.seg+1,ZP.length-1)];x=e[0];z=e[2];dir=Math.atan2(ZP[ZP.length-1][0]-ZP[0][0],ZP[ZP.length-1][2]-ZP[0][2]);v=0;if(msg)say(msg)}
-zb.onclick=()=>zip.on?zipEnd("Back on the truck."):zipStart();
-window.zipFx=dt=>{if(window.__zipStart){window.__zipStart=0;zipStart()}if(!zip.on)return;
- const a=ZP[zip.seg],b=ZP[zip.seg+1],len=Math.hypot(b[0]-a[0],b[2]-a[2]);
- zip.sp=17+Math.sin(Math.PI*zip.t)*17;zip.t+=dt*zip.sp/len;
- if(zip.t>=1){zip.seg++;zip.t=0;if(zip.seg>=ZP.length-1){zipEnd("Zipline complete — nice flight!");return}say("Platform "+(zip.seg+1)+" — next cable!")}
- const[px,py,pz]=cablePt(ZP[zip.seg],ZP[zip.seg+1],zip.t),[qx,qy,qz]=cablePt(ZP[zip.seg],ZP[zip.seg+1],Math.min(1,zip.t+.06));
- rider.position.set(px,py,pz);rider.rotation.y=Math.atan2(qx-px,qz-pz);rider.rotation.z=Math.sin(performance.now()*.0016)*.05;
- x=px;z=pz;v=0;dir=rider.rotation.y;
- const ly=dir+zipYaw;cam.position.set(px-Math.sin(ly)*7,py-4.5+Math.sin(zipPitch)*4,pz-Math.cos(ly)*7);cam.lookAt(px+Math.sin(ly)*30,py-8+Math.tan(zipPitch)*30,pz+Math.cos(ly)*30);
- zh.textContent="🪂 "+Math.round(zip.sp*1.55)+" mph · cable "+(zip.seg+1)+"/"+(ZP.length-1)+" · drag to look"};
-window.__kdlpPlaces={secret:[540,1668],zipline:ZP[0],park:[1360,1180],visitor:[1262,-98]};}
+window.__kdlpPlaces={secret:[540,1668],park:[1360,1180],visitor:[1262,-98]};}
 
+window.__signReg=[];
 // ---------- Kualoa wayfinding signs (asset: sabertoothlyon/kualoa-signs) ----------
 // JP East Dock concept proportions (2ft wide x 7ft high, map 2'5", plaque 18",
 // arrow 12"x12", post 4"), scaled x2.4 for in-world readability. Shared
@@ -1561,7 +1500,7 @@ function plaqueTexture(text){const c=document.createElement("canvas");c.width=51
 const VIS=[1262,-98],signList=[];
 const stopSigns={"Visitor Center":["Visitor Ctr","camera",90],"Sugar Mill":["Sugar Mill","camera",90],"Battery Cooper":["Battery Cooper","camera",90],
 "Jurassic Park log":["Jurassic Log","movie",90],"Boneyard":["Boneyard","movie",90],"Godzilla Footprints":["Godzilla Prints","movie",90],
-"Hawaiian Village":["Hawaiian Village","leaf",90],"Zipline":["Zipline","zipline",90],"Upper Jurassic Bunker":["Upper Jurassic","movie",90],
+"Hawaiian Village":["Hawaiian Village","leaf",90],"Upper Jurassic Bunker":["Upper Jurassic","movie",90],
 "Indominus Rex Paddock":["Indominus Rex","movie",90],"Mōliʻi Fishpond":["Moli'i Fishpond","fish",90],"Mango Tree Lookout":["Mango Lookout","camera",90],
 "Saddle Lookout":["Saddle Lookout","camera",90]};
 for(const[n,x,z]of D.stops){const s=stopSigns[n]||[n.slice(0,14),"camera",90];
@@ -1604,7 +1543,7 @@ const signMats=signList.map(([t,icon,deg,x,z,fx,fz])=>{
  return new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),
   new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(2.4,2.4,2.4))});
 function instanced(geo,material,idxs){const im=new THREE.InstancedMesh(geo,material,idxs.length);
- idxs.forEach((si,i)=>im.setMatrixAt(i,signMats[si]));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im);return im}
+ idxs.forEach((si,i)=>im.setMatrixAt(i,signMats[si]));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im);window.__signReg.push(im);return im}
 const allIdx=signList.map((_,i)=>i);
 for(const k of["post","outline","ranch","disc","plaque","arrow"])instanced(geos[k],mats[k],allIdx);
 // disc faces grouped by icon (disc front, clear of the map)
@@ -1614,7 +1553,7 @@ for(const icon in byIcon)instanced(geos.discFace,new THREE.MeshBasicMaterial({ma
 for(const deg in byArrow)instanced(geos.arrowFace,new THREE.MeshBasicMaterial({map:arrowTexture(+deg),transparent:true}),byArrow[deg]);
 // plaque text faces (unique per sign)
 signList.forEach((s,i)=>{const m=new THREE.Mesh(geos.plaqueFace,new THREE.MeshBasicMaterial({map:plaqueTexture(s[0])}));
- signMats[i].decompose(m.position,m.quaternion,m.scale);scene.add(m)});
+ signMats[i].decompose(m.position,m.quaternion,m.scale);scene.add(m);window.__signReg.push(m)});
 window.__kdlpSigns=signList.length;}
 // ---------- Ahupua'a boundary signs (double-sided, ahu logo: Andrew's SVG) ----------
 // Red dot (Andrew screenshot 2026-12-30): north coast bend by Battery Cooper =
@@ -1640,7 +1579,7 @@ const ahupuaaSigns=[
  [1188,-1580,0.30,"Ka\u02bba\u02bbawa","Kualoa"],
  [1262,300,-1.04,"Kualoa","Hakipu\u02bbu"]];
 for(const[x,z,ry,south,north]of ahupuaaSigns){
- const grp=new THREE.Group();grp.position.set(x,Math.max(1.2,height(x,z)),z);grp.rotation.y=ry;if(z>0)grp.scale.setScalar(1.5);scene.add(grp); // purple sign larger: was not spotted
+ const grp=new THREE.Group();grp.position.set(x,Math.max(1.2,height(x,z)),z);grp.rotation.y=ry;if(z>0)grp.scale.setScalar(1.5);scene.add(grp);window.__signReg.push(grp); // purple sign larger: was not spotted
  const post=new THREE.Mesh(new THREE.BoxGeometry(.5,15,.16),mat("#8a8f94"));post.position.y=7.5;grp.add(post); // flat thin post flush between panels, never through faces
  const board=new THREE.Mesh(new THREE.BoxGeometry(7.6,11.4,.4),mat("#5d351e"));board.position.y=10.2;grp.add(board);
  for(const[name,rz,oz]of[[south,0,.23],[north,Math.PI,-.23]]){
@@ -1689,7 +1628,7 @@ box(5,2,8,"#b23a22",0,2.4,0);box(4.6,1.8,2.6,"#3f2f1e",0,4.2,1);box(5,.4,5,"#f1e
 for(const x of[-2.3,2.3]){for(const z of[-3,1.8])box(.3,3,.3,"#222222",x,4.6,z);for(const z of[-2.8,2.8])mesh(new THREE.CylinderGeometry(1.4,1.4,1, 6).rotateZ(Math.PI/2),"#222222",x*1.2,1.4,z,car)}
 car.scale.setScalar(.7);scene.add(car);const arrow=mesh(new THREE.ConeGeometry(1,3.2,4).rotateX(Math.PI/2),"#ffd23f");
 let[x,z]=stops[0].p,dir=Math.PI,v=0,count=0,quiet=7,sy=height(x,z),auto=null,hold=0,tk=0;
-if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("zipline")){x=-853;z=-209;window.__zipStart=1;sy=height(x,z)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("boar")){const b=wild.find(w=>w.boar);if(b){x=b.x+14;z=b.z+18;dir=Math.atan2(b.x-x,b.z-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
+if(new URLSearchParams(location.search).has("signs")){x=460;z=1596;dir=Math.atan2(498-x,1622-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}else if(new URLSearchParams(location.search).has("secret")){x=540;z=1668;dir=0;sy=height(x,z);cam.position.set(x,sy+16,z+38)}else if(new URLSearchParams(location.search).has("park")){x=1330;z=1330;dir=2.2;sy=height(x,z);cam.position.set(x-40,sy+22,z+40)}else if(new URLSearchParams(location.search).has("makaha")){x=262;z=1628;dir=Math.PI;sy=height(x,z);cam.position.set(x,sy+16,z+34)}else if(new URLSearchParams(location.search).has("boar")){const b=wild.find(w=>w.boar);if(b){x=b.x+14;z=b.z+18;dir=Math.atan2(b.x-x,b.z-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*26,sy+13,z-Math.cos(dir)*26)}}else if(new URLSearchParams(location.search).has("trex")){x=238;z=-1650;dir=Math.atan2(262-x,-1698-z);sy=height(x,z);cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
 const key={},keys={a:"l",arrowleft:"l",d:"r",arrowright:"r",w:"g",arrowup:"g",s:"b",arrowdown:"b"," ":"b"};
 for(const[e,on]of[["keydown",true],["keyup",false]])addEventListener(e,ev=>{const k=keys[ev.key.toLowerCase()];if(k){key[k]=on;if(on&&auto)setAuto(false);ev.preventDefault()}});
 for(const id of["l","r","g","b"]){const el=$(id);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key[id]=true;if(auto)setAuto(false)};el.onpointercancel=el.onlostpointercapture=()=>key[id]=false}
@@ -1960,7 +1899,7 @@ function showRoute(){
  if(casingMesh){casingMesh.geometry.dispose();casingMesh.geometry=cg}else{casingMesh=new THREE.Mesh(cg,casingMat);casingMesh.renderOrder=4;scene.add(casingMesh)}
  if(routeMesh){routeMesh.geometry.dispose();routeMesh.geometry=rg}else{routeMesh=new THREE.Mesh(rg,routeMat);routeMesh.renderOrder=5;scene.add(routeMesh)}
  for(const n in greyTours)greyTours[n].visible=n!==sel.value;
- const mid=p[Math.floor(p.length/2)];if(routeLabel)scene.remove(routeLabel);routeLabel=label(sel.value);routeLabel.scale.set(58,9,1);routeLabel.position.set(mid[0],Math.max(3,height(mid[0],mid[1]))+34,mid[1]);scene.add(routeLabel);
+ const mid=p[Math.floor(p.length/2)];if(routeLabel)scene.remove(routeLabel);routeLabel=label(sel.value);routeLabel.scale.set(58,9,1);routeLabel.position.set(mid[0],Math.max(3,height(mid[0],mid[1]))+64.48,mid[1]);scene.add(routeLabel);
  // spatial grid of densified route points for segment-level on/off test
  const CELL=24,grid=new Map();
  const addPt=(x,z)=>{const k=Math.floor(x/CELL)+","+Math.floor(z/CELL);if(!grid.has(k))grid.set(k,[]);grid.get(k).push([x,z])};
@@ -2151,9 +2090,6 @@ function applyClock(dt){
  headlamp.intensity=dark*260;return dark}
 // night reactivity: ranch building/window lights + headlights
 const nightLights=[];
-for(const p of bld){let cx=0,cz=0;for(const q of p){cx+=q[0];cz+=q[1]}cx/=p.length;cz/=p.length;
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc37a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));
- s.position.set(cx,Math.max(0,height(cx,cz))+5,cz);s.scale.set(15,9,1);scene.add(s);nightLights.push(s)}
 for(const s of stops){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd9a0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));
  sp.position.set(s.p[0],Math.max(0,height(s.p[0],s.p[1]))+6,s.p[1]);sp.scale.set(12,8,1);scene.add(sp);nightLights.push(sp)}
 const headlamp=new THREE.SpotLight(0xffe2b0,0,150,.5,.55,1.2);headlamp.position.set(0,4.5,3);
@@ -2211,7 +2147,7 @@ function ride(dt,t){
  boat.visible=k=="boat"&&!onCat;body.visible=k=="truck"&&!onCat;for(let i=0;i<wheels.length;i++)wheels[i].visible=body.visible;utv.visible=k=="utv";horse.visible=k=="horse";bike.visible=k=="bike";
  if(cat){const m=MO();if(onCat){cat.position.set(x,Math.sin(t*1.4)*.35*m,z);cat.rotation.set(Math.sin(t*1.1)*.02*m-Math.min(.05,Math.abs(v)*.0015),dir,Math.sin(t*1.3)*.03*m)}
   else{cat.position.set(540,Math.sin(t*1.4)*.25*m,1825);cat.rotation.set(0,0,Math.sin(t*1.3)*.02*m)}
-  if(window.__catLabel)window.__catLabel.visible=!onCat;
+  if(window.__catLabel)window.__catLabel.visible=!onCat&&window.__labelsOn!==false;
   if(window.__catWake)window.__catWake.material.opacity=onCat?Math.min(.5,Math.abs(v)*.02):0}
  shade.scale.set(RIDES[k].shade[0],1,RIDES[k].shade[1]);shade.visible=k!="boat";
  if(k=="utv"){chassis.rotation.copy(body.rotation);chassis.position.y=body.position.y;for(let i=0;i<spin.length;i++){const w=spin[i];w.rotation.order="YXZ";w.rotation.x+=v*dt/.95;if(w.position.z>0)w.rotation.y=wheels[1].rotation.y||0}}
@@ -2245,20 +2181,14 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
  for(const[dx,c]of[[-26,"#1f7a8c"],[0,"#e0a01c"],[26,"#c2371f"]]){
   cy("#8a8f94",.35,.45,26,x+dx,y+13,z-24);
   bx(c,9,5,.3,x+dx+4.5,y+23,z-24)}
- bx("#5a3a22",2,20,2,x-20,y+10,z+16);bx("#5a3a22",2,20,2,x+20,y+10,z+16);
- bx("#175c2a",44,6,1,x,y+20,z+16);
- {const l=label("KUALOA RANCH");l.position.set(x,y+20,z+17);l.scale.set(36,5.6,1);scene.add(l)}
+ {const l=label("KUALOA RANCH");l.position.set(x,y+50.48,z+17);l.scale.set(36,5.6,1);scene.add(l)}
  [x,z]=at("Sugar Mill");y=gy(x,z);
  // Sugar Mill: broken arch, mill gear, crates beside existing stone ruins
- bx("#9a8d7a",3,16,3,x-18,y+8,z+10);bx("#9a8d7a",3,11,3,x-4,y+5.5,z+10);
- bx("#8d7f6c",17,3,3.4,x-11,y+16.5,z+10,0,.06);
  {const gear=mesh(new THREE.TorusGeometry(6,1.1,8,18),"#5a4a3a",x+16,y+6,z+12);
   for(let i=0;i<6;i++)bx("#5a4a3a",1.2,11,.8,x+16,y+6,z+12,0,i*Math.PI/6)}
  bx("#a97c50",5,5,5,x+24,y+2.5,z+4,.4);bx("#96693f",4,4,4,x+24,y+7,z+4,.9);
  [x,z]=at("Battery Cooper");y=gy(x,z);
  // Battery Cooper: concrete bunker, doorway, slit, sandbags, antenna
- bx("#8f948c",34,13,20,x+16,y+4.5,z,0,0);bx("#7c827a",36,2.5,22,x+16,y+12,z);
- bx("#14181a",7,10,1,x+16,y+4,z+10.2);bx("#14181a",16,2,1,x+16,y+9.5,z+10.2);
  for(let i=0;i<14;i++)sp(i%2?"#a08b5f":"#8f7a52",2.2,x-2+i*2.6,y+1,z+15,1.25,.55,.8);
  cy("#6a6f72",.18,.3,30,x+30,y+26,z-6);bx("#c2371f",4,2.4,.2,x+32,y+39,z-6);
  [x,z]=at("Jurassic Park log");y=gy(x,z);
@@ -2293,43 +2223,18 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
    t.rotation.x=-Math.PI/2;t.scale.set(.8,1.5,1);
    cone("#5d4a30",1,4.6,tx,gy(tx,tz)+.7,tz+4.6,0,Math.PI/2.25)}}
  [x,z]=at("Hawaiian Village");y=gy(x,z);
- // Hawaiian Village: hale huts, imu pit, fence, canoe
- for(const[dx,dz,ry,s]of[[-20,8,.3,1],[2,16,-.2,1.25],[22,6,.15,.9]]){
-  const hy=gy(x+dx,z+dz);
-  bx("#a98a5f",13*s,6*s,10*s,x+dx,hy+3*s,z+dz,ry);
-  cone("#8a6b3a",10.5*s,7*s,x+dx,hy+9.5*s,z+dz,0,0,4).rotation.y=ry+Math.PI/4;
-  bx("#2a2016",3.4*s,4.6*s,.6,x+dx,hy+2.3*s,z+dz+5.1*s,ry)}
+ // Hawaiian Village: imu pit, canoe
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sp("#6d6a63",1.3,x+Math.cos(a)*5,y+.8,z-10+Math.sin(a)*5)}
  sp("#3a2e20",3.4,x,y+.5,z-10,1,.35,1);
- for(let i=0;i<12;i++)cy("#7a5c38",.32,.4,5,x-28+i*5,y+2.5,z-18,(i%3-1)*.06);
- bx("#7a5c38",58,.5,.5,x,y+4,z-18);
  {const hull=cy("#8a5a34",1.7,1.7,17,x+16,y+1.4,z-12,Math.PI/2,0,10);hull.scale.y=1;hull.rotation.y=.4;
   bx("#a97c50",15,.5,2.6,x+16,y+2.6,z-12,.4)}
- [x,z]=at("Zipline");y=gy(x,z);
- // Zipline base: harness rack + flags (towers/cables already spawn)
- bx("#5a3a22",.8,8,.8,x-14,y+4,z+10);bx("#5a3a22",.8,8,.8,x-2,y+4,z+10);
- bx("#5a3a22",13,.8,.8,x-8,y+8,z+10);
- for(let i=0;i<4;i++){bx(i%2?"#c2371f":"#1f7a8c",1.8,2.6,.5,x-12+i*3,y+6.2,z+10);
-  cy("#333333",.16,.16,2.4,x-12+i*3,y+4.6,z+10)}
- for(const[dx,c]of[[12,"#e0a01c"],[20,"#1f7a8c"]]){cy("#8a8f94",.3,.4,20,x+dx,y+10,z+8);bx(c,7,4,.3,x+dx+3.5,y+18,z+8)}
  [x,z]=at("Upper Jurassic Bunker");y=gy(x,z);
  // Upper Jurassic Bunker: concrete dome, steel door, vent, JP plaque
- sp("#8f948c",15,x+14,y+1,z+6,1.25,.62,1);
- bx("#3d4448",8,11,1.2,x+14,y+5,z+19.5);bx("#14181a",5,2,1,x+14,y+9.5,z+20.2);
- cy("#6a6f72",1.4,1.4,9,x+24,y+12,z);cone("#54595c",2.6,3,x+24,y+18,z);
- {const l=label("JURASSIC PARK");l.position.set(x+14,y+15,z+20);l.scale.set(30,4.7,1);scene.add(l)}
+ {const l=label("JURASSIC PARK");l.position.set(x+14,y+45.48,z+20);l.scale.set(30,4.7,1);scene.add(l)}
  [x,z]=at("Indominus Rex Paddock");y=gy(x,z);
  // Indominus Rex Paddock: tall barred fence, gate, warning stripes
- {const W2=42,D2=30,cx=x,cz=z+8;
-  for(let i=0;i<=14;i++){const px=cx-W2+i*(2*W2/14);
-   for(const pz of[cz-D2,cz+D2])cy("#9aa0a4",.45,.45,24,px,gy(px,pz)+12,pz)}
-  for(let i=0;i<=10;i++){const pz=cz-D2+i*(2*D2/10);
-   for(const px of[cx-W2,cx+W2])cy("#9aa0a4",.45,.45,24,px,gy(px,pz)+12,pz)}
-  for(const h of[6,13,20,23.6]){bx("#7d8388",2*W2,.7,.7,cx,y+h,cz-D2);bx("#7d8388",2*W2,.7,.7,cx,y+h,cz+D2);
-   bx("#7d8388",.7,.7,2*D2,cx-W2,y+h,cz);bx("#7d8388",.7,.7,2*D2,cx+W2,y+h,cz)}
-  bx("#54595c",18,20,1.4,cx,y+10,cz+D2+.8);
-  for(let i=0;i<6;i++)bx(i%2?"#1c1c1c":"#ffd23f",3,2.2,.4,cx-7.5+i*3,y+19,cz+D2+1.7);
-  const l=label("⚠ PADDOCK 11");l.position.set(cx,y+26,cz+D2+2);l.scale.set(32,5,1);scene.add(l)}
+  {const D2=30,cx=x,cz=z+8;
+  const l=label("⚠ PADDOCK 11");l.position.set(cx,y+56.48,cz+D2+2);l.scale.set(32,5,1);scene.add(l)}
  [x,z]=at("Fishpond");y=gy(x,z);
  // Mōliʻi Fishpond: drying net rack + fish traps (pond/oysters/ferry already spawn)
  bx("#5a3a22",.7,11,.7,x-24,y+5.5,z-8);bx("#5a3a22",.7,11,.7,x-6,y+5.5,z-8);
@@ -2350,10 +2255,6 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
  bx("#5a3a22",.8,2.6,.8,x-14,y+1.3,z+10);bx("#5a3a22",.8,2.6,.8,x-6,y+1.3,z+10);
  [x,z]=at("Saddle Lookout");y=gy(x,z);
  // Saddle Lookout: railing, bench, coin binoculars, stone cairn
- for(let i=0;i<7;i++){const a=-.9+i*.3,px=x+Math.sin(a)*20,pz=z+Math.cos(a)*20;
-  cy("#6d5836",.4,.45,5.5,px,gy(px,pz)+2.7,pz)}
- for(let i=0;i<6;i++){const a=-.75+i*.3,px=x+Math.sin(a)*20,pz=z+Math.cos(a)*20;
-  bx("#8a6b3a",7,.6,.6,px,gy(px,pz)+5.2,pz,-a)}
  bx("#7a5230",11,.8,3,x,y+2.6,z-6);bx("#7a5230",11,2.6,.7,x,y+4.4,z-7.4);
  cy("#54595c",.55,.7,6.5,x+10,y+3.2,z+4);
  cy("#2e3a42",1.15,1.15,3.6,x+8.8,y+7.2,z+4,0,Math.PI/2.4,10);
@@ -2395,7 +2296,6 @@ const PX_NOTES=[["Visitor Center","Start of the ranch tours — check in, gear u
 ["Boneyard","Scattered movie-set bones in the valley, a favorite photo stop on the movie sites tour."],
 ["Godzilla","Giant footprints from the 1998 Godzilla film, pressed into the valley floor."],
 ["Hawaiian Village","A traditional Hawaiian village site showing how early Hawaiians lived and farmed here."],
-["Zipline","Five long cables zigzag and cross across the back of Kaʻaʻawa Valley, past Upper Jurassic. Drag to look around 360° while you fly."],
 ["Indominus","The Indominus Rex paddock from Jurassic World — keep hands inside the vehicle."],
 ["Fishpond","Mōliʻi Fishpond, an 800-year-old Hawaiian fishpond still raising fish and oysters."],
 ["Mango","Mango Lookout — one of the best views back across the ranch to the bay."],
@@ -2482,13 +2382,6 @@ function pxCat(){const g=new THREE.Group();
  const sm=mesh(new THREE.ShapeGeometry(sail),"#fdf6e0",0,6.5,2,g);sm.rotation.y=Math.PI/2;sm.scale.setScalar(.85);
  for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(.85,1.5,.6),["#c2371f","#1f7a8c","#e0a01c","#7a3a8c"][i],-5+i*3.3,5.6,5.5,g);
  scene.add(g);return g}
-function pxZipRider(color){const g=new THREE.Group();
- mesh(new THREE.BoxGeometry(2.6,1.2,3.6),"#3a3f44",0,0,0,g);
- for(const sx of[-.9,.9])mesh(new THREE.BoxGeometry(.38,5,.38),"#c2542e",sx,-3,0,g);
- mesh(new THREE.BoxGeometry(2.4,3.8,1.8),color,0,-7.2,0,g);
- mesh(new THREE.SphereGeometry(1.4,8,6),"#d9a878",0,-4.4,0,g);
- for(const sx of[-.8,.8]){const leg=mesh(new THREE.BoxGeometry(.9,4.6,.9),"#3f4a5a",sx,-10.6,1.8,g);leg.rotation.x=-.9}
- scene.add(g);return g}
 const pxTraffic=[];
 function pxAdd(name,make,speed,off,back,lead){const rt=pxRoute(name);if(!rt)return;
  pxTraffic.push({obj:make(),rt,speed,d:rt.total*off-(back||0),horse:name==="Horseback",
@@ -2511,13 +2404,6 @@ pxAdd("Kualoa Grown",()=>pxTruck("#6aa84e"),11,.82,0,true);
 pxAdd("Secret Island",()=>pxTruck("#2e8cb8"),13,.3,0,true);
 pxAdd("Secret Island",()=>pxTruck("#e86a2e"),13,.75,0,true);
 pxAdd("Ocean Voyage",()=>pxCat(),17,.45,0,false);
-const PX_ZP=[[-853,-209],[-1459,-271],[-1461,-700],[-652,-166],[-1249,-929],[-1087,-53]]
- .map(([x,z])=>[x,Math.max(3,height(x,z))+31,z]);
-function pxCable(a,b,t){return[a[0]+(b[0]-a[0])*t,
- a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*Math.min(28,Math.hypot(b[0]-a[0],b[2]-a[2])*.045),
- a[2]+(b[2]-a[2])*t]}
-const pxZipAmbient=[0,1,2,3,4].map(i=>({obj:pxZipRider(
- ["#2e8cb8","#c2371f","#e0a01c","#7a3a8c","#3f9e4d"][i]),seg:i%(PX_ZP.length-1),t:(i*.37)%1}));
 
 // --- 5) photo mode ---
 let pxPhoto=false,pxYaw=0,pxPitch=.32,pxDist=34,pxDrag=null;
@@ -2567,16 +2453,6 @@ function plusFx(dt,t){
   if(!tr.obj.visible||tr.dwell>0)continue;
   if(tr.horse)tr.obj.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*7+tr.d+(i%2?Math.PI:0)+(i>1?.5:0))*.55);
   else if(tr.obj.userData.wheels)tr.obj.userData.wheels.forEach(w=>w.rotation.x+=dt*tr.speed/1.05)}
- for(const zr of pxZipAmbient){const a=PX_ZP[zr.seg],b=PX_ZP[zr.seg+1];
-  const len=Math.hypot(b[0]-a[0],b[2]-a[2]);
-  zr.t+=dt*(17+Math.sin(Math.PI*zr.t)*15)/len;
-  if(zr.t>=1){zr.t=0;zr.seg=(zr.seg+1)%(PX_ZP.length-1)}
-  const[px2,py2,pz2]=pxCable(PX_ZP[zr.seg],PX_ZP[zr.seg+1],zr.t);
-  const[qx2,,qz2]=pxCable(PX_ZP[zr.seg],PX_ZP[zr.seg+1],Math.min(1,zr.t+.05));
-  const hd=Math.atan2(qx2-px2,qz2-pz2);
-  zr.obj.position.set(px2+Math.cos(hd)*3.2,py2,pz2-Math.sin(hd)*3.2);
-  zr.obj.rotation.y=hd;zr.obj.rotation.z=Math.sin(t*1.6+zr.seg)*.05;
-  zr.obj.visible=Math.hypot(px2-cam.position.x,pz2-cam.position.z)<pxCull}
  // photo camera
  if(pxPhoto){const ty=kind==="boat"?0:sy;
   cam.position.set(x+Math.sin(pxYaw)*Math.cos(pxPitch)*pxDist,
@@ -2612,7 +2488,7 @@ ren.setAnimationLoop(now=>{const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
   const legs=["Secret Island","Kāneʻohe Bay","Kāneʻohe Bay","Mokoliʻi ahead","Around Mokoliʻi","Around Mokoliʻi","Kāneʻohe Bay","Return leg","Return leg","Secret Island"];
   oh.textContent="⛵ "+Math.round(Math.abs(v)*.55)+" kn · "+(auto?legs[Math.min(auto.i-1,legs.length-1)]:"manual sailing")+" · tap ⛵ to go ashore"}
  else oh.style.display="none";
- zipFx(dt);window.__cmpFx();ferryFx(now/1000);gfx(dt,now/1000);plusFx(dt,now/1000);ren.render(scene,cam)});
+ window.__cmpFx();ferryFx(now/1000);gfx(dt,now/1000);plusFx(dt,now/1000);ren.render(scene,cam)});
 })();
 </script>
 <div id="attr" style="position:fixed;left:50%;transform:translateX(-50%);bottom:4px;font:10.5px -apple-system,system-ui,sans-serif;color:#8fa3b5;background:rgba(16,20,24,.55);border-radius:6px;padding:2px 8px;white-space:nowrap;backdrop-filter:blur(8px)">Map data © <a style="color:#c7d2dc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Land cover: USGS</div>
@@ -2654,5 +2530,16 @@ bar.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&
 bar.addEventListener('change',function(e){if(e.target.id==='tour')close()});
 var live=document.getElementById('pxLive');if(live)live.onclick=function(){live.classList.toggle('open')};
 })();</script>
+<script>
+(function(){let signsOn=true,labelsOn=true;
+const sb=document.getElementById("signsBtn"),lb=document.getElementById("labelsBtn");
+function applyLabels(){document.querySelectorAll("canvas").forEach(()=>{});
+ if(window.__labelReg)for(const o of window.__labelReg)o.visible=labelsOn}
+sb.onclick=()=>{signsOn=!signsOn;sb.textContent="Signs: "+(signsOn?"on":"off");sb.setAttribute("aria-pressed",signsOn);
+ if(window.__signReg)for(const o of window.__signReg)o.visible=signsOn};
+lb.onclick=()=>{labelsOn=!labelsOn;window.__labelsOn=labelsOn;lb.textContent="Labels: "+(labelsOn?"on":"off");lb.setAttribute("aria-pressed",labelsOn);applyLabels()};
+window.__signsLabelsState=()=>({signsOn,labelsOn,signs:(window.__signReg||[]).length,labels:(window.__labelReg||[]).length});
+})();
+</script>
 </body>
 </html>
