@@ -798,17 +798,6 @@ window.__signClear=SIGN_CLEAR.length;
  flat([[1330,1605],[1480,1440],[1560,1500],[1420,1640],[1280,1645]],"#ecd9a8",3.22); // sand point
  flat([[1080,1010],[1180,930],[1135,1180],[1060,1200]],"#5d8a44",3.24); // 'Apua pond-edge grass
  const box=(w,h,d,c,x,z,ry=0,y=null)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c,x,y??Math.max(3.3,height(x,z)+h/2),z);m.rotation.y=ry;return m};
- // parking lots (gravel/asphalt pads with stall lines)
- for(const[px,pz,ry]of[[1365,1045,-.5],[1445,1265,-.85],[1300,1430,-.35]]){
-  const lot=box(150,1.1,64,"#8d8578",px,pz,ry,3.55);
-  for(let i=-5;i<=5;i++){const lx=px+Math.cos(ry)*i*13,lz=pz-Math.sin(ry)*i*13;
-   box(1.1,.35,52,"#f5efdc",lx,lz,ry,4.25)}}
- // picnic tables scattered on the lawn
- let ps=777;const prnd=()=>(ps=ps*16807%2147483647)/2147483647;
- for(let i=0;i<16;i++){const x=1210+prnd()*300,z=980+prnd()*520;
-  if(!inBnd(x,z)||signClear(x,z))continue;const ry=prnd()*3;
-  box(11,.9,4.6,"#a9743f",x,z,ry,6.1);box(11,.7,1.7,"#96683a",x-Math.sin(ry)*4.4,z-Math.cos(ry)*4.4,ry,5.2);
-  box(11,.7,1.7,"#96683a",x+Math.sin(ry)*4.4,z+Math.cos(ry)*4.4,ry,5.2);}
  window.__kdlpPark={};}
 
 // ---- Moli'i fishpond wall: hand-stacked stones + makaha (mākāhā sluice gate) ----
@@ -853,7 +842,7 @@ const roadM=[],bldM=[];
 for(const[w,c,p]of roads){const v=[],ix=[];
  for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[e,d]=p[i],l=Math.hypot(e-a,d-b)||1,ox=-(d-b)/l*w/2,oz=(e-a)/l*w/2,n=Math.ceil(l/8);
   for(let k=0;k<n;k++){const mx=a+(e-a)*(k+.5)/n,mz=b+(d-b)*(k+.5)/n;if(!inBnd(mx,mz))continue;const o=v.length/3;for(const t of[k/n,(k+1)/n])for(const s of[1,-1]){const x=a+(e-a)*t+ox*s,z=b+(d-b)*t+oz*s;v.push(x,Math.max(0,height(x,z))+.9,z)}ix.push(o,o+1,o+2,o+1,o+3,o+2)}}
- const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const ca=new Float32Array(v.length/3*4).fill(1);g.setAttribute("color",new THREE.BufferAttribute(ca,4));roadM.push([mesh(g,c?(w>10?"#b0683d":"#c08a55"):"#565a5e"),c])}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const ca=new Float32Array(v.length/3*4).fill(1);g.setAttribute("color",new THREE.BufferAttribute(ca,4));const _rm=mesh(g,c?(w>10?"#b0683d":"#c08a55"):"#565a5e");_rm.visible=false;roadM.push([_rm,c])} /* road surfaces removed, data kept for onRoad */
 // ---------- plants ----------
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 // seed shuffle: vegetation grows from its own stream (vrnd). Default seed 7 aliases the original
@@ -1402,25 +1391,14 @@ function animals(t,fx,fz,range){animFrame++;
  else{const px=mode=="perch"?x:x+Math.sin(a)*r;m.position.set(px,Math.max(-.3,height(px,z))+(mode=="perch"?3:0),z);walker(w,t,a,px,moving,head)}}}
 // ---------- stops ----------
 function label(text){const c=document.createElement("canvas");c.width=512;c.height=80;const g=c.getContext("2d");g.fillStyle="#3f2f1ee6";g.fillRect(0,0,512,80);g.fillStyle="#fdf3d8";g.font="bold 40px Trebuchet MS,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,42,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(32,5,1);(window.__labelReg??=[]).push(s);return s}
-const stops=D.stops.filter(([n])=>n!=="Zipline").map(([n,x,z])=>{const y=Math.max(0,height(x,z)),ring=mesh(new THREE.TorusGeometry(11,.9,6,24),"#ffd23f",x,y+4,z);ring.rotation.x=Math.PI/2;const l=label(n);l.position.set(x,y+52.48,z) /* label +100ft */;scene.add(l);return{n,p:[x,z],ring,label:l,got:false}});
+const stops=D.stops.filter(([n])=>n!=="Zipline").map(([n,x,z])=>{const y=Math.max(0,height(x,z)),ring=mesh(new THREE.TorusGeometry(11,.9,6,24),"#ffd23f",x,y+4,z);ring.rotation.x=Math.PI/2;const l=label(n);l.position.set(x,y+97.48,z) /* label terrain+~75m, clear of canopy */;scene.add(l);return{n,p:[x,z],ring,label:l,got:false}});
 
 {const B=(w,h,d,c,x,z,ry=0,dy=0)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c,x,Math.max(3,height(x,z))+h/2+dy,z);m.rotation.y=ry;return m};
-const LB=(t,x,z,y=26)=>{const l=label(t);l.position.set(x,Math.max(3,height(x,z))+y+30.48,z) /* label +100ft */;l.scale.set(46,7.2,1);scene.add(l)};
+const LB=(t,x,z,y=26)=>{const l=label(t);l.position.set(x,Math.max(3,height(x,z))+y+75.48,z) /* label terrain+~75m, clear of canopy */;l.scale.set(46,7.2,1);scene.add(l)};
 LB("Visitor Center / Ranch House",1262,-98,36);
-for(let i=0;i<8;i++)B(9,.5,20,"#f5efdc",1195+i*13,-175,0,.4);
-for(let i=0;i<6;i++){B(7,3,11,["#c2542e","#3f6e8c","#5d8a44"][i%3],1205+i*15,-25,.2,1);B(7,.6,7,"#2e2a24",1205+i*15,-25,.2,4)}
 LB("Horse Paddocks & Stables",1120,195,24);
-for(const[tx,tz]of[[1080,180],[1160,215],[1350,500],[900,420]])B(12,2.4,4,"#7d94a0",tx,tz,.4);
-for(const[w,c,pts]of roads){if(c)continue;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[e,d]=pts[i];if(Math.hypot(e-a,d-b)<26)continue;const mx=(a+e)/2,mz=(b+d)/2;if(!inBnd(mx,mz))continue;B(1.4,.35,11,"#ffd23f",mx,mz,Math.atan2(e-a,d-b),1.15)}}
-B(2,13,2,"#5a5a5a",1362,210);B(17,9,.7,"#1e6e46",1362,210,.5,13);LB("Kamehameha Hwy · Route 83",1362,210,34);
+LB("Kamehameha Hwy · Route 83",1362,210,34);
 LB("Secret Island",540,1668,26);
-for(let i=0;i<7;i++)B(13,.8,6,"#a9743f",520,1648-i*13,0,1.2);
-for(const[hx,hz]of[[455,1665],[600,1640]]){B(1.2,8,1.2,"#6b4a2c",hx-11,hz);B(1.2,8,1.2,"#6b4a2c",hx+11,hz);const hm=B(21,.5,6,"#e8e2d2",hx,hz,0,4.6);hm.rotation.z=.06}
-B(46,.6,26,"#ecd9a8",650,1690,.15,.3);B(1,9,1,"#5a5a5a",650,1678);B(1,9,1,"#5a5a5a",650,1702);
-{const net=mesh(new THREE.PlaneGeometry(24,6),"#ffffff",650,Math.max(3,height(650,1690))+6,1690);net.rotation.y=Math.PI/2;net.material.transparent=true;net.material.opacity=.45}
-for(let i=0;i<6;i++){const k=mesh(new THREE.ConeGeometry(2.2,15,6),["#e8542e","#f2c230","#2e8cb8"][i%3],415+i*9,Math.max(3,height(430,1675))+3,1675);k.rotation.z=Math.PI/2;k.rotation.y=.25}
-for(let i=0;i<5;i++)for(let j=0;j<4;j++){const fx=660+i*52,fz=1150+j*52;if(bmAt(fx,fz)==2)B(34,1.2,10,"#3a3f44",fx,fz,.25,-3.2)} // oyster cages in the east pond lobe
-LB("Oyster Cages",764,1228,20);
 {const cat=new THREE.Group();cat.position.set(540,0,1825);scene.add(cat);window.__cat=cat;
  for(const sd of[-1,1]){const hull=mesh(new THREE.ConeGeometry(3,34,6),"#f5efdc",sd*9,2.2,0,cat);hull.rotation.x=Math.PI/2}
  mesh(new THREE.BoxGeometry(20,1.2,24),"#d9c9a8",0,4.4,0,cat);
@@ -1433,7 +1411,7 @@ LB("Oyster Cages",764,1228,20);
  const jm=mesh(new THREE.ShapeGeometry(jib),"#ffffff",0,7,2,cat);jm.rotation.y=Math.PI/2;jm.scale.setScalar(.85);
  const wakeG=new THREE.BufferGeometry();wakeG.setAttribute("position",new THREE.Float32BufferAttribute([0,.4,-14,-13,.4,-58,13,.4,-58],3));wakeG.computeVertexNormals();
  const wake=mesh(wakeG,"#ffffff",0,0,0,cat);wake.material.transparent=true;wake.material.opacity=0;window.__catWake=wake;
- const cl=label("Ocean Voyage Catamaran");cl.position.set(0,76.48,0);cl.scale.set(46,7.2,1);cat.add(cl);window.__catLabel=cl} // Ocean Voyage vehicle: parked Secret Island ocean side, driven on the Ocean Voyage tour
+ const cl=label("Ocean Voyage Catamaran");cl.position.set(0,76.48,0);cl.scale.set(46,7.2,1);cat.add(cl);window.__catLabel=cl;cat.visible=false;cl.visible=false;cl.userData.dead=1} // Ocean Voyage vehicle: parked Secret Island ocean side, driven on the Ocean Voyage tour
 // smaller double-hull pond ferry (no mast), back and forth across Moli'i Pond
 const ferry=new THREE.Group();scene.add(ferry);
 for(const s of[-1,1]){const hull=mesh(new THREE.ConeGeometry(2,20,6),"#f5efdc",s*6,1.6,0,ferry);hull.rotation.x=Math.PI/2}
@@ -1441,14 +1419,12 @@ mesh(new THREE.BoxGeometry(14,1,16),"#d9c9a8",0,2.8,0,ferry);
 for(const bz of[-4,4])mesh(new THREE.BoxGeometry(10,.8,2),"#8a653c",0,3.7,bz,ferry);
 for(const[px,pz]of[[-6,-7],[6,-7],[-6,7],[6,7]])mesh(new THREE.BoxGeometry(.5,5,.5),"#6b4a2c",px,5.8,pz,ferry);
 mesh(new THREE.BoxGeometry(13,.6,15),"#2e8cb8",0,8.6,0,ferry);
-{const fl=label("Pond Ferry");fl.position.set(0,44.48,0);fl.scale.set(28,4.4,1);ferry.add(fl)}
+{const fl=label("Pond Ferry");fl.position.set(0,44.48,0);fl.scale.set(28,4.4,1);ferry.add(fl);ferry.visible=false;fl.visible=false;fl.userData.dead=1}
 window.ferryFx=t=>{const A=[430,1225],Bp=[495,1580],dx=Bp[0]-A[0],dz=Bp[1]-A[1],u=(Math.sin(t*.045)+1)/2,e=u*u*(3-2*u);
  ferry.position.set(A[0]+dx*e,Math.sin(t*1.3)*.25,A[1]+dz*e);
  const turn=Math.tanh(Math.cos(t*.045)*2.5),side=1-turn*turn; // smooth turn at each dock
  ferry.rotation.y=Math.atan2(dx*turn+dz*side*.6,dz*turn-dx*side*.6);ferry.rotation.z=Math.sin(t*1.1)*.02};
-for(let i=0;i<6;i++)B(90,1.6,7,i%2?"#4d8f3f":"#6aa84e",405,1015+i*14,.1,.6);
 LB("Gardens & Nursery",405,1050,22);
-for(let i=0;i<4;i++)B(56,1,20,i%2?"#3f7a52":"#2f86a6",-353,1745+i*26,.15,.4);
 LB("Kalo Loʻi",-353,1774,22);
 LB("ʻApua Fishpond",1065,1095,24);LB("Kualoa Regional Park",1360,1180,30);
 LB("Mokoliʻi",2050,1250,30) // label on island east offshore of park point, per satellite 2026-12-30
@@ -1678,7 +1654,7 @@ const droneGrp=new THREE.Group();droneGrp.visible=false;scene.add(droneGrp);
   const r=mesh(new THREE.CylinderGeometry(1.7,1.7,.12,12),"#111418",sx*3.4,.55,sz*3.4,droneGrp);r.name="rotor"}}
 droneGrp.scale.setScalar(.45);const rotors=[];droneGrp.traverse(o=>{if(o.name=="rotor")rotors.push(o)});
 function setDrone(on){drone=on;if(on){if(god)setGod(false);if(auto)setAuto(false);dx2=x;dz2=z;dyaw=dir;dpit=-.28;dy2=Math.max(0,height(x,z))+70;v=0}
- droneGrp.visible=on;$("drone").textContent="🚁 Drone: "+(on?"on":"off");$("drone").setAttribute("aria-pressed",on);$("dronebar").hidden=!on;
+ droneGrp.visible=false;$("drone").textContent="🚁 Drone: "+(on?"on":"off");$("drone").setAttribute("aria-pressed",on);$("dronebar").hidden=!on;
  for(const k in key)key[k]=false;for(const k in dkey)dkey[k]=false;
  if(on)say("Drone up. Gas/Brake fly, Left/Right strafe, drag to look, ▲▼ altitude, Shift boost. Boundary is the yellow ranch line.");
  else cam.position.set(x-Math.sin(dir)*24,sy+12,z-Math.cos(dir)*24)}
@@ -1890,7 +1866,7 @@ function ribbonGeo(p,halfW,yOff,water){
   for(let k=0;k<n;k++){const o=v.length/3;for(const t of[k/n,(k+1)/n])for(const sg of[1,-1]){const x=a+(e-a)*t+ox*sg,z=b+(d-b)*t+oz*sg;v.push(x,(water?0:Math.max(0,height(x,z)))+yOff,z)}ix.push(o,o+1,o+2,o+1,o+3,o+2)}}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);return g}
 const greyTours={};
-for(const n in tours){if(n==="Ocean Voyage")continue;const gm=new THREE.Mesh(ribbonGeo(tours[n],2.2,1.15,false),greyTourMat);gm.renderOrder=3;scene.add(gm);greyTours[n]=gm}
+for(const n in tours){if(n==="Ocean Voyage")continue;const gm=new THREE.Mesh(ribbonGeo(tours[n],2.2,1.15,false),greyTourMat);gm.renderOrder=3;gm.visible=false;scene.add(gm);greyTours[n]=gm}
 const roadFade=roadM.map(([m])=>{const col=m.material.color,lum=(col.r+col.g+col.b)/3;return{m,ratio:[lum/Math.max(col.r,.01),lum/Math.max(col.g,.01),lum/Math.max(col.b,.01)],from:null,to:null}});
 let fadeT=1;
 function showRoute(){
@@ -1899,8 +1875,8 @@ function showRoute(){
  const cg=ribbonGeo(p,8.6,1.25,water),rg=ribbonGeo(p,7,1.5,water);
  if(casingMesh){casingMesh.geometry.dispose();casingMesh.geometry=cg}else{casingMesh=new THREE.Mesh(cg,casingMat);casingMesh.renderOrder=4;scene.add(casingMesh)}
  if(routeMesh){routeMesh.geometry.dispose();routeMesh.geometry=rg}else{routeMesh=new THREE.Mesh(rg,routeMat);routeMesh.renderOrder=5;scene.add(routeMesh)}
- for(const n in greyTours)greyTours[n].visible=n!==sel.value;
- const mid=p[Math.floor(p.length/2)];if(routeLabel)scene.remove(routeLabel);routeLabel=label(sel.value);routeLabel.scale.set(58,9,1);routeLabel.position.set(mid[0],Math.max(3,height(mid[0],mid[1]))+64.48,mid[1]);scene.add(routeLabel);
+ for(const n in greyTours)greyTours[n].visible=false;if(routeMesh)routeMesh.visible=false;if(casingMesh)casingMesh.visible=false; /* route ribbons removed */
+ const mid=p[Math.floor(p.length/2)];if(routeLabel)scene.remove(routeLabel);routeLabel=label(sel.value);routeLabel.scale.set(58,9,1);routeLabel.position.set(mid[0],Math.max(3,height(mid[0],mid[1]))+109.48,mid[1]);routeLabel.visible=window.__labelsOn!==false;scene.add(routeLabel);
  // spatial grid of densified route points for segment-level on/off test
  const CELL=24,grid=new Map();
  const addPt=(x,z)=>{const k=Math.floor(x/CELL)+","+Math.floor(z/CELL);if(!grid.has(k))grid.set(k,[]);grid.get(k).push([x,z])};
@@ -2133,7 +2109,7 @@ const hb=joint(horse,0,0,0),HC="#7a4a24",HD="#2e1c10";
 B(hb,2,2,4.8,HC,0,4,0);const neck=joint(hb,0,4.6,2);B(neck,1.1,2.6,1.2,HC,0,1,.5).rotation.x=.5;B(neck,1,1.1,2,HC,0,2.3,1.7);B(neck,.3,2.2,1.4,HD,0,1.4,0).rotation.x=.5;for(const s of[-.3,.3])B(neck,.2,.6,.2,HD,s,3.1,1.1);
 const tail=joint(hb,0,4.7,-2.4);B(tail,.6,2.6,.6,HD,0,-1.3,0);const tailS=spring(30,4);
 const legs=[[-.7,1.7,0],[.7,1.7,Math.PI],[-.7,-1.7,Math.PI*1.5],[.7,-1.7,Math.PI*.5]].map(([px,pz,ph])=>{const l=joint(hb,px,3.3,pz);B(l,.55,3,.6,HC,0,-1.5,0);B(l,.65,.5,.75,HD,0,-3.05,0);return{l,ph}});
-B(hb,2.2,.4,1.8,"#a8481f",0,5.15,-.3);rider(hb,5.4,-.3,"#3b6e35");
+
 // e-bike
 const bb=joint(bike,0,0,0),rims=[-2.4,2.4].map(pz=>{const w=joint(bb,0,1.4,pz);mesh(new THREE.TorusGeometry(1.25,.22,6,16).rotateY(Math.PI/2),"#161616",0,0,0,w);B(w,.1,2.4,.1,"#aaaaaa",0,0,0);B(w,.1,.1,2.4,"#aaaaaa",0,0,0);return w});
 B(bb,.3,.3,4.6,"#1f7a8c",0,2.2,0);B(bb,.3,2,.3,"#1f7a8c",0,2.4,-1);B(bb,.3,2.4,.3,"#1f7a8c",0,2.4,2).rotation.x=-.3;B(bb,2,.2,.2,"#222222",0,3.7,1.7);B(bb,.7,1,1.6,"#222222",0,1.9,.2);rider(bb,3,-.8,"#d7263d");
@@ -2145,12 +2121,12 @@ let kind=rideFor(sel.value),RIDE=RIDES[kind],gait=0,beat=0;
 function ride(dt,t){
  const k=kind!="boat"&&auto&&height(x,z)<0&&!onRoad(x,z)?"boat":kind;
  const cat=window.__cat,onCat=sel.value=="Ocean Voyage"&&k=="boat";
- boat.visible=k=="boat"&&!onCat;body.visible=k=="truck"&&!onCat;for(let i=0;i<wheels.length;i++)wheels[i].visible=body.visible;utv.visible=k=="utv";horse.visible=k=="horse";bike.visible=k=="bike";
+ boat.visible=false;body.visible=false;for(let i=0;i<wheels.length;i++)wheels[i].visible=false;utv.visible=false;horse.visible=k=="horse";bike.visible=false; /* man-made vehicles removed 2027-01-01 */
  if(cat){const m=MO();if(onCat){cat.position.set(x,Math.sin(t*1.4)*.35*m,z);cat.rotation.set(Math.sin(t*1.1)*.02*m-Math.min(.05,Math.abs(v)*.0015),dir,Math.sin(t*1.3)*.03*m)}
   else{cat.position.set(540,Math.sin(t*1.4)*.25*m,1825);cat.rotation.set(0,0,Math.sin(t*1.3)*.02*m)}
-  if(window.__catLabel)window.__catLabel.visible=!onCat&&window.__labelsOn!==false;
+  if(window.__cat)window.__cat.visible=false;if(window.__catLabel)window.__catLabel.visible=false;
   if(window.__catWake)window.__catWake.material.opacity=onCat?Math.min(.5,Math.abs(v)*.02):0}
- shade.scale.set(RIDES[k].shade[0],1,RIDES[k].shade[1]);shade.visible=k!="boat";
+ shade.scale.set(RIDES[k].shade[0],1,RIDES[k].shade[1]);shade.visible=false;
  if(k=="utv"){chassis.rotation.copy(body.rotation);chassis.position.y=body.position.y;for(let i=0;i<spin.length;i++){const w=spin[i];w.rotation.order="YXZ";w.rotation.x+=v*dt/.95;if(w.position.z>0)w.rotation.y=wheels[1].rotation.y||0}}
  else if(k=="horse"){const s=Math.min(1,Math.abs(v)/14),m=.35+.65*MO();gait+=dt*(v<0?-1:1)*(s>.02?4+s*7:0);
   for(let i=0;i<4;i++)legs[i].l.rotation.x=Math.sin(gait+legs[i].ph)*.6*s;
@@ -2178,20 +2154,9 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
  const cone=(c,r,h,x,y,z,rz=0,rx=0,seg=8)=>{const m=mesh(new THREE.ConeGeometry(r,h,seg),c,x,y,z);m.rotation.z=rz;m.rotation.x=rx;return m};
  const at=name=>{const s=D.stops.find(q=>q[0].includes(name));return s?[s[1],s[2]]:[0,0]};
  let[x,z]=at("Visitor Center"),y=gy(x,z);
- // Visitor Center: flag poles + banner arch (building/parking already spawn)
- for(const[dx,c]of[[-26,"#1f7a8c"],[0,"#e0a01c"],[26,"#c2371f"]]){
-  cy("#8a8f94",.35,.45,26,x+dx,y+13,z-24);
-  bx(c,9,5,.3,x+dx+4.5,y+23,z-24)}
- {const l=label("KUALOA RANCH");l.position.set(x,y+50.48,z+17);l.scale.set(36,5.6,1);scene.add(l)}
+ {const l=label("KUALOA RANCH");l.position.set(x,y+95.48,z+17);l.scale.set(36,5.6,1);scene.add(l)}
  [x,z]=at("Sugar Mill");y=gy(x,z);
- // Sugar Mill: broken arch, mill gear, crates beside existing stone ruins
- {const gear=mesh(new THREE.TorusGeometry(6,1.1,8,18),"#5a4a3a",x+16,y+6,z+12);
-  for(let i=0;i<6;i++)bx("#5a4a3a",1.2,11,.8,x+16,y+6,z+12,0,i*Math.PI/6)}
- bx("#a97c50",5,5,5,x+24,y+2.5,z+4,.4);bx("#96693f",4,4,4,x+24,y+7,z+4,.9);
  [x,z]=at("Battery Cooper");y=gy(x,z);
- // Battery Cooper: concrete bunker, doorway, slit, sandbags, antenna
- for(let i=0;i<14;i++)sp(i%2?"#a08b5f":"#8f7a52",2.2,x-2+i*2.6,y+1,z+15,1.25,.55,.8);
- cy("#6a6f72",.18,.3,30,x+30,y+26,z-6);bx("#c2371f",4,2.4,.2,x+32,y+39,z-6);
  [x,z]=at("Jurassic Park log");y=gy(x,z);
  // Jurassic Park log: the fallen giant itself
  {const log=cy("#6b4a2e",3.4,3.9,38,x+6,y+3.4,z+14,Math.PI/2,0,14);log.rotation.y=.5;
@@ -2227,21 +2192,14 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
  // Hawaiian Village: imu pit, canoe
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sp("#6d6a63",1.3,x+Math.cos(a)*5,y+.8,z-10+Math.sin(a)*5)}
  sp("#3a2e20",3.4,x,y+.5,z-10,1,.35,1);
- {const hull=cy("#8a5a34",1.7,1.7,17,x+16,y+1.4,z-12,Math.PI/2,0,10);hull.scale.y=1;hull.rotation.y=.4;
-  bx("#a97c50",15,.5,2.6,x+16,y+2.6,z-12,.4)}
  [x,z]=at("Upper Jurassic Bunker");y=gy(x,z);
  // Upper Jurassic Bunker: concrete dome, steel door, vent, JP plaque
- {const l=label("JURASSIC PARK");l.position.set(x+14,y+45.48,z+20);l.scale.set(30,4.7,1);scene.add(l)}
+ {const l=label("JURASSIC PARK");l.position.set(x+14,y+90.48,z+20);l.scale.set(30,4.7,1);scene.add(l)}
  [x,z]=at("Indominus Rex Paddock");y=gy(x,z);
  // Indominus Rex Paddock: tall barred fence, gate, warning stripes
   {const D2=30,cx=x,cz=z+8;
-  const l=label("⚠ PADDOCK 11");l.position.set(cx,y+56.48,cz+D2+2);l.scale.set(32,5,1);scene.add(l)}
+  const l=label("⚠ PADDOCK 11");l.position.set(cx,y+101.48,cz+D2+2);l.scale.set(32,5,1);scene.add(l)}
  [x,z]=at("Fishpond");y=gy(x,z);
- // Mōliʻi Fishpond: drying net rack + fish traps (pond/oysters/ferry already spawn)
- bx("#5a3a22",.7,11,.7,x-24,y+5.5,z-8);bx("#5a3a22",.7,11,.7,x-6,y+5.5,z-8);
- bx("#5a3a22",19,.7,.7,x-15,y+11,z-8);
- {const net=new THREE.Mesh(new THREE.PlaneGeometry(17,8),new THREE.MeshLambertMaterial({color:"#c9b98a",transparent:true,opacity:.45,side:THREE.DoubleSide}));net.position.set(x-15,y+6.8,z-8);scene.add(net)}
- for(let i=0;i<3;i++)cone("#a98a5f",3.2,6,x+8+i*8,gy(x+8+i*8,z-12)+3,z-12,0,Math.PI);
  [x,z]=at("Mango Tree Lookout");y=gy(x,z);
  // Mango Tree Lookout: the big mango tree, fruit, bench
  cy("#5d4630",2.2,3.2,20,x+12,y+10,z+8,0,0,9);
@@ -2252,15 +2210,8 @@ if(new URLSearchParams(location.search).has("horse")){sel.value="Horseback";kind
  for(let i=0;i<26;i++){const a=i*2.4,r=6+(i%5)*1.8;
   sp(i%3?"#f2a03d":"#e07b2a",.85,x+12+Math.cos(a)*r,y+24+(i%4)*2.2,z+8+Math.sin(a)*r)}
  for(let i=0;i<8;i++)sp("#f2a03d",.8,x+4+i*2.2,y+.7,z+18+(i%3)*2);
- bx("#7a5230",11,.8,3,x-10,y+2.6,z+10);bx("#7a5230",11,2.6,.7,x-10,y+4.4,z+8.6);
- bx("#5a3a22",.8,2.6,.8,x-14,y+1.3,z+10);bx("#5a3a22",.8,2.6,.8,x-6,y+1.3,z+10);
  [x,z]=at("Saddle Lookout");y=gy(x,z);
  // Saddle Lookout: railing, bench, coin binoculars, stone cairn
- bx("#7a5230",11,.8,3,x,y+2.6,z-6);bx("#7a5230",11,2.6,.7,x,y+4.4,z-7.4);
- cy("#54595c",.55,.7,6.5,x+10,y+3.2,z+4);
- cy("#2e3a42",1.15,1.15,3.6,x+8.8,y+7.2,z+4,0,Math.PI/2.4,10);
- cy("#2e3a42",1.15,1.15,3.6,x+11.2,y+7.2,z+4,0,Math.PI/2.4,10);
- for(let i=0;i<5;i++)sp("#7d7a72",3.2-i*.45,x-14,y+1+i*1.9,z+6,1.15,.62,1);
 })();
 // ---------- additions: auto-quality, narration, SiOV live sky, traffic, photo mode ----------
 const pxCss=document.createElement("style");pxCss.textContent=
@@ -2345,9 +2296,6 @@ function pxHorse(color,shirt){const g=new THREE.Group();
  const legs=[];for(const sx of[-.6,.6])for(const sz of[-1.7,1.7]){
   const hip=new THREE.Group();hip.position.set(sx,2.7,sz);g.add(hip);
   mesh(new THREE.BoxGeometry(.45,2.7,.45),color,0,-1.35,0,hip);legs.push(hip)}
- mesh(new THREE.BoxGeometry(1.5,.35,1.6),"#7a4a22",0,4.45,-.2,g);
- mesh(new THREE.BoxGeometry(1.1,1.6,.7),shirt,0,5.4,-.2,g);
- mesh(new THREE.BoxGeometry(.75,.75,.75),"#b98560",0,6.6,-.2,g);
  g.userData.legs=legs;scene.add(g);return g}
 function pxTruck(color){const g=new THREE.Group();
  mesh(new THREE.BoxGeometry(5,2,9.5),color,0,2.3,0,g);
@@ -2384,7 +2332,7 @@ function pxCat(){const g=new THREE.Group();
  for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(.85,1.5,.6),["#c2371f","#1f7a8c","#e0a01c","#7a3a8c"][i],-5+i*3.3,5.6,5.5,g);
  scene.add(g);return g}
 const pxTraffic=[];
-function pxAdd(name,make,speed,off,back,lead){const rt=pxRoute(name);if(!rt)return;
+function pxAdd(name,make,speed,off,back,lead){if(name!=="Horseback")return; /* vehicles/boats/bikes removed */const rt=pxRoute(name);if(!rt)return;
  pxTraffic.push({obj:make(),rt,speed,d:rt.total*off-(back||0),horse:name==="Horseback",
   boat:name==="Ocean Voyage",lead:!!lead,dwell:0,cool:20+off*40})}
 const pxHorseCols=[["#6b4226","#c2371f"],["#3a2a1e","#1f7a8c"],["#8a6844","#e0a01c"],["#54402c","#7a3a8c"]];
@@ -2535,7 +2483,7 @@ var live=document.getElementById('pxLive');if(live)live.onclick=function(){live.
 (function(){let signsOn=true,labelsOn=true;
 const sb=document.getElementById("signsBtn"),lb=document.getElementById("labelsBtn");
 function applyLabels(){document.querySelectorAll("canvas").forEach(()=>{});
- if(window.__labelReg)for(const o of window.__labelReg)o.visible=labelsOn}
+ if(window.__labelReg)for(const o of window.__labelReg)if(!o.userData.dead)o.visible=labelsOn}
 sb.onclick=()=>{signsOn=!signsOn;sb.textContent="Signs: "+(signsOn?"on":"off");sb.setAttribute("aria-pressed",signsOn);
  if(window.__signReg)for(const o of window.__signReg)o.visible=signsOn};
 lb.onclick=()=>{labelsOn=!labelsOn;window.__labelsOn=labelsOn;lb.textContent="Labels: "+(labelsOn?"on":"off");lb.setAttribute("aria-pressed",labelsOn);applyLabels()};
